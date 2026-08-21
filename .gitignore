@@ -216,3 +216,13 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# ---------------------------------------------------------------------------
+# Node e editores (o site é estático e não tem etapa de build; nada de
+# node_modules é necessário para desenvolver ou publicar)
+# ---------------------------------------------------------------------------
+node_modules/
+npm-debug.log*
+.DS_Store
+.vscode/
+.idea/

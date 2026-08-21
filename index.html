@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>simul_projcarto — simuladores de projeções cartográficas</title>
+<meta name="description" content="Simuladores didáticos e interativos de projeções cartográficas para o ensino de Engenharia de Agrimensura e Cartográfica.">
+<link rel="stylesheet" href="assets/css/site.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><text y='26' font-size='26'>🗺️</text></svg>">
+<style>
+  .capa { padding-block: clamp(3rem, 8vw, 5.5rem) 2rem; }
+  .capa h1 { font-size: clamp(2rem, 5vw, 3rem); margin-bottom: 0.5rem; }
+  .capa .linha-fina { font-size: 1.05rem; color: var(--ink-2); max-width: 62ch; margin: 0; }
+  .vitrine { display: grid; gap: 1.25rem; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); padding-bottom: 1rem; }
+  .cartao {
+    display: flex; flex-direction: column; gap: 0.5rem;
+    background: var(--surface-1); border: 1px solid var(--borda);
+    border-radius: var(--raio); padding: 1.5rem; text-decoration: none; color: inherit;
+    transition: border-color .15s ease, transform .15s ease;
+  }
+  .cartao:hover { border-color: var(--acento); transform: translateY(-2px); }
+  .cartao h2 { font-size: 1.35rem; margin: 0; }
+  .cartao p { margin: 0; color: var(--ink-2); font-size: 0.95rem; }
+  .cartao .etiquetas { display: flex; flex-wrap: wrap; gap: 0.35rem; margin-top: auto; padding-top: 0.75rem; }
+  .etiqueta {
+    font-size: 0.72rem; letter-spacing: 0.02em; padding: 0.15rem 0.5rem;
+    border-radius: 999px; background: var(--surface-3); color: var(--ink-2);
+  }
+  .cartao-vazio { border-style: dashed; color: var(--ink-3); }
+  .cartao-vazio h2 { color: var(--ink-3); }
+  .sobre { padding-block: 2rem; max-width: 72ch; }
+  .sobre h2 { font-size: 1.25rem; }
+  .sobre p { color: var(--ink-2); }
+</style>
+</head>
+<body>
+<a class="pular-para-conteudo" href="#simuladores">Pular para os simuladores</a>
+
+<header class="capa limite">
+  <h1>simul_projcarto</h1>
+  <p class="linha-fina">
+    Simuladores didáticos e interativos de projeções cartográficas, escritos para a disciplina de
+    Projeções Cartográficas do curso de Engenharia de Agrimensura e Cartográfica. Páginas estáticas,
+    sem instalação e sem dependências — abrem no navegador e funcionam offline.
+  </p>
+</header>
+
+<main id="simuladores" class="limite">
+  <div class="vitrine">
+    <a class="cartao" href="simul_qfg/">
+      <h2>As três quantidades fundamentais de Gauss</h2>
+      <p>
+        E, F e G governam toda a métrica de uma superfície. Comparadas entre o elipsoide e o plano
+        da carta, produzem os fatores de escala h e k, o ângulo θ′, a indicatriz de Tissot, a
+        deformação angular ω e a deformação areal p — e explicam por que projetar sem deformar é
+        impossível.
+      </p>
+      <div class="etiquetas">
+        <span class="etiqueta">13 projeções</span>
+        <span class="etiqueta">GRS80 · WGS84 · esfera</span>
+        <span class="etiqueta">Tissot</span>
+        <span class="etiqueta">roteiro guiado</span>
+      </div>
+    </a>
+
+    <div class="cartao cartao-vazio">
+      <h2>Próximos módulos</h2>
+      <p>
+        O repositório é um monorepo: cada simulador vive em sua própria subpasta e reaproveita o
+        núcleo matemático já existente em <code>simul_qfg/src/math/</code>. Um módulo aplicado ao
+        sistema UTM — redução de distâncias ao elipsoide e ao plano, erro em ppm e convergência
+        meridiana — é o candidato natural ao segundo lugar.
+      </p>
+    </div>
+  </div>
+
+  <section class="sobre">
+    <h2>Como isto funciona</h2>
+    <p>
+      Não há etapa de compilação: o que está publicado é o próprio código-fonte, em HTML, CSS e
+      JavaScript com módulos ES. Qualquer aluno pode abrir o código, ler as fórmulas comentadas e
+      alterá-las. O núcleo matemático é coberto por testes automatizados executados a cada envio.
+    </p>
+    <p>
+      <a href="https://github.com/darlanmnunes/simul_projcarto">Repositório no GitHub</a>
+    </p>
+  </section>
+</main>
+
+<footer class="rodape-monorepo limite">
+  <p>Licença MIT · contornos costeiros do Natural Earth (domínio público).</p>
+</footer>
+</body>
+</html>
