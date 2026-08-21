@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Simulador das Três Quantidades Fundamentais de Gauss</title>
+<meta name="description" content="Simulador didático interativo das três quantidades fundamentais de Gauss (E, F, G) e seu papel nas projeções cartográficas — para Engenharia de Agrimensura e Cartográfica.">
+<link rel="stylesheet" href="../assets/css/site.css">
+<link rel="stylesheet" href="assets/css/app.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><text y='26' font-size='26'>🌐</text></svg>">
+</head>
+<body>
+<a class="pular-para-conteudo" href="#conteudo">Pular para o conteúdo</a>
+
+<header class="cabecalho">
+  <div class="cabecalho-limite">
+    <div class="cabecalho-identidade">
+      <p class="cabecalho-migalha"><a href="../">simul_projcarto</a> / simul_qfg</p>
+      <h1>As três quantidades fundamentais de Gauss</h1>
+      <p class="cabecalho-sub">
+        E, F e G governam toda a métrica de uma superfície. Comparadas entre o elipsoide e o
+        plano da carta, elas produzem os fatores de escala, a indicatriz de Tissot e a
+        classificação das projeções em conformes, equivalentes e equidistantes.
+      </p>
+    </div>
+    <button type="button" id="tema" class="botao botao-icone" aria-pressed="false">
+      <span aria-hidden="true">◐</span> Tema
+    </button>
+  </div>
+</header>
+
+<div class="barra-controles">
+  <div class="cabecalho-limite controles">
+    <label class="controle">
+      <span>Superfície de referência</span>
+      <select id="superficie"></select>
+    </label>
+    <label class="controle controle-largo">
+      <span>Projeção</span>
+      <select id="projecao"></select>
+    </label>
+    <div id="parametros" class="parametros"></div>
+    <fieldset class="controle controle-ponto">
+      <legend>Ponto de análise</legend>
+      <label>
+        <span>φ</span>
+        <input type="range" id="lat" min="-89.9" max="89.9" step="0.1">
+        <input type="number" id="lat-num" min="-89.9" max="89.9" step="0.01" aria-label="Latitude em graus">
+      </label>
+      <label>
+        <span>λ</span>
+        <input type="range" id="lon" min="-180" max="180" step="0.1">
+        <input type="number" id="lon-num" min="-180" max="180" step="0.01" aria-label="Longitude em graus">
+      </label>
+      <p id="ponto-gms" class="ponto-gms"></p>
+    </fieldset>
+  </div>
+</div>
+
+<p id="nota-projecao" class="nota-projecao cabecalho-limite"></p>
+<p id="aviso-esferico" class="aviso-esferico cabecalho-limite" hidden>
+  Esta projeção não tem forma elipsoidal fechada: os cálculos usam a esfera de raio médio
+  de Gauss no ponto central da projeção.
+</p>
+
+<main id="conteudo" class="conteudo cabecalho-limite">
+  <div class="coluna-principal">
+    <div class="abas" role="tablist" aria-label="Seções do simulador">
+      <button role="tab" data-aba="roteiro" aria-selected="true" aria-controls="painel-roteiro">Roteiro guiado</button>
+      <button role="tab" data-aba="mapa" aria-selected="false" aria-controls="painel-mapa">Mapa e Tissot</button>
+      <button role="tab" data-aba="lupa" aria-selected="false" aria-controls="painel-lupa">Lupa diferencial</button>
+      <button role="tab" data-aba="propriedades" aria-selected="false" aria-controls="painel-propriedades">Propriedades</button>
+      <button role="tab" data-aba="egregium" aria-selected="false" aria-controls="painel-egregium">Theorema Egregium</button>
+    </div>
+
+    <section role="tabpanel" id="painel-roteiro" data-painel="roteiro" tabindex="0">
+      <div id="roteiro-area" class="roteiro"></div>
+    </section>
+
+    <section role="tabpanel" id="painel-mapa" data-painel="mapa" tabindex="0" hidden>
+      <div class="mapa-opcoes">
+        <label class="controle controle-inline">
+          <input type="checkbox" id="mostrar-tissot"> Indicatrizes de Tissot
+        </label>
+        <label class="controle controle-inline">
+          <span>a cada</span>
+          <input type="range" id="passo-tissot" min="10" max="40" step="5">
+          <output id="passo-tissot-saida"></output>
+        </label>
+        <label class="controle controle-inline">
+          <input type="checkbox" id="mostrar-campo"> Campo de deformação
+        </label>
+        <label class="controle controle-largo">
+          <span class="so-leitor">Métrica do campo</span>
+          <select id="metrica"></select>
+        </label>
+        <label class="controle controle-inline">
+          <input type="checkbox" id="mostrar-costas"> Contornos costeiros
+        </label>
+      </div>
+      <div class="mapa-caixa">
+        <canvas id="mapa-canvas" tabindex="0" role="img"
+                aria-label="Mapa-múndi na projeção selecionada, com graticulado e indicatrizes de Tissot. Use as setas do teclado para mover o ponto de análise."></canvas>
+        <div id="mapa-dica" class="mapa-dica" hidden></div>
+      </div>
+      <div id="mapa-legenda" class="mapa-legenda" hidden></div>
+      <p class="mapa-instrucao">
+        Clique no mapa para escolher o ponto de análise — a projeção é invertida numericamente,
+        por Newton, com o mesmo jacobiano que alimenta as QFG. Com o mapa em foco, as setas do
+        teclado deslocam o ponto (segure Shift para passos de 5°).
+      </p>
+    </section>
+
+    <section role="tabpanel" id="painel-lupa" data-painel="lupa" tabindex="0" hidden>
+      <div id="lupa-area" class="lupa"></div>
+      <p class="lupa-explicacao">
+        Os dois painéis estão na mesma escala de desenho: a diferença de tamanho e de forma
+        entre eles <em>é</em> a deformação da projeção naquele ponto. O tracejado é o retângulo
+        paramétrico — lados √E·dφ e √G·dλ — e sua imagem; o círculo e a elipse são a
+        indicatriz de Tissot antes e depois da projeção.
+      </p>
+    </section>
+
+    <section role="tabpanel" id="painel-propriedades" data-painel="propriedades" tabindex="0" hidden>
+      <div id="propriedades-area"></div>
+    </section>
+
+    <section role="tabpanel" id="painel-egregium" data-painel="egregium" tabindex="0" hidden>
+      <div id="egregium-area"></div>
+    </section>
+  </div>
+
+  <aside class="coluna-leitura" aria-label="Painel de leitura das quantidades fundamentais">
+    <div class="leitura-resumo">
+      <h2>Leitura no ponto</h2>
+      <div id="resumo-rapido" class="resumo-rapido"></div>
+    </div>
+    <div id="painel-qfg" class="painel-qfg"></div>
+    <div id="exportar" class="exportar"></div>
+  </aside>
+</main>
+
+<footer class="rodape-monorepo">
+  <div class="cabecalho-limite">
+    <h2>Referências</h2>
+    <ul class="referencias">
+      <li>GAUSS, C. F. <em>Disquisitiones generales circa superficies curvas</em>. Göttingen, 1827.</li>
+      <li>SNYDER, J. P. <em>Map Projections — A Working Manual</em>. USGS Professional Paper 1395, 1987.</li>
+      <li>RICHARDUS, P.; ADLER, R. K. <em>Map Projections for Geodesists, Cartographers and Geographers</em>. North-Holland, 1972.</li>
+      <li>DO CARMO, M. P. <em>Geometria Diferencial de Curvas e Superfícies</em>. SBM, 2005.</li>
+      <li>IOGP. <em>Geomatics Guidance Note 7, part 2: Coordinate Conversions and Transformations</em>, 2019.</li>
+      <li>TORGE, W.; MÜLLER, J. <em>Geodesy</em>. 4. ed. De Gruyter, 2012.</li>
+    </ul>
+    <p>
+      Código e conteúdo sob licença MIT · contornos costeiros do
+      <a href="https://www.naturalearthdata.com/">Natural Earth</a> (domínio público) ·
+      <a href="README.md">documentação do módulo</a>
+    </p>
+  </div>
+</footer>
+
+<script type="module" src="src/main.js"></script>
+</body>
+</html>
