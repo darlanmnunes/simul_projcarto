@@ -1,13 +1,15 @@
-# simul_qfg — as três quantidades fundamentais de Gauss
+# 📐 simul_qfg — as três quantidades fundamentais de Gauss
+
+[![Abrir o simulador](https://img.shields.io/badge/▶%20abrir%20o%20simulador-darlanmnunes.github.io-blue)](https://darlanmnunes.github.io/simul_projcarto/simul_qfg/)
 
 Simulador interativo de **E, F e G**, os coeficientes da primeira forma fundamental, e de tudo o
 que deles decorre no contexto das projeções cartográficas: fatores de escala, indicatriz de Tissot,
 deformação angular e areal, e a classificação das projeções.
 
-Abra `index.html` por meio de um servidor HTTP (ver o README da raiz) ou acesse a versão publicada
-em `/simul_qfg/`.
+Abra `index.html` por meio de um servidor HTTP (ver o [README da raiz](../README.md)) ou acesse a
+versão publicada em [`/simul_qfg/`](https://darlanmnunes.github.io/simul_projcarto/simul_qfg/).
 
-## O que o simulador mostra
+## 🖥️ O que o simulador mostra
 
 | Aba | Conteúdo |
 |---|---|
@@ -20,7 +22,7 @@ em `/simul_qfg/`.
 O painel de leitura, sempre visível, traz E, F, G, E′, F′, G′ e a cadeia derivada para o ponto
 selecionado, com as fórmulas em MathML e a substituição numérica logo abaixo.
 
-## A matemática
+## ∑ A matemática
 
 ### Na superfície de referência
 
@@ -64,7 +66,7 @@ E a classificação clássica, que é apenas uma condição algébrica sobre ess
 | Equivalente | √(E′G′ − F′²) = √(EG − F²) | p = 1, a·b = 1 |
 | Equidistante | existe direção com escala 1 | b ≤ 1 ≤ a |
 
-## Como o núcleo foi construído
+## 🔧 Como o núcleo foi construído
 
 **Derivadas numéricas.** As quatro derivadas parciais são obtidas por diferenças centrais com
 extrapolação de Richardson (`src/math/deriv.js`), com passo de 1e-4 rad — o mínimo empírico da soma
@@ -85,7 +87,7 @@ exatamente também no elipsoide, e não apenas na esfera.
 de `forward` criaria uma descontinuidade no antimeridiano e um jacobiano sem sentido ali. O ajuste
 de intervalo acontece uma única vez, na entrada.
 
-## Projeções disponíveis
+## 🌐 Projeções disponíveis
 
 | Classe | Projeção | Propriedade | Forma elipsoidal |
 |---|---|---|---|
@@ -107,7 +109,7 @@ As duas que recaem sobre a esfera de raio médio de Gauss avisam isso na interfa
 
 Superfícies de referência: **GRS80/SIRGAS2000**, **WGS84** e **esfera autálica** (R = 6 371 007,181 m).
 
-## Estrutura do código
+## 📁 Estrutura do código
 
 ```
 src/math/ellipsoid.js     superfícies, M, N, arco de meridiano, latitudes auxiliares
@@ -122,13 +124,13 @@ test/                     testes do núcleo (node --test)
 data/land-110m.json       contornos costeiros simplificados (Natural Earth)
 ```
 
-## Permalink
+## 🔗 Permalink
 
 Toda a configuração — projeção, superfície, parâmetros, ponto, aba, métrica — é serializada no
 hash do endereço. Configure a cena e use **Copiar o link desta configuração** para distribuir aos
 alunos um exercício já montado.
 
-## Referências
+## 📚 Referências
 
 - GAUSS, C. F. *Disquisitiones generales circa superficies curvas*. Göttingen, 1827.
 - SNYDER, J. P. *Map Projections — A Working Manual*. USGS Professional Paper 1395, 1987.
