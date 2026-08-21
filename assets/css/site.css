@@ -1,0 +1,211 @@
+/* ==========================================================================
+   Tokens e base compartilhados pelos simuladores do monorepo.
+   Tema claro por padrão; escuro por preferência do sistema ou por [data-theme].
+   ========================================================================== */
+
+:root {
+  color-scheme: light;
+
+  /* superfícies */
+  --surface-0: #f5f4f1;
+  --surface-1: #fcfcfb;
+  --surface-2: #efeeea;
+  --surface-3: #e4e2dc;
+  --borda: #d6d3cb;
+  --borda-forte: #b9b5aa;
+
+  /* tinta */
+  --ink-1: #0b0b0b;
+  --ink-2: #52514e;
+  --ink-3: #7b7972;
+
+  /* acento e séries (paleta validada para daltonismo — ver README) */
+  --acento: #2a78d6;
+  --acento-suave: #cde2fb;
+  --serie-1: #2a78d6;
+  --serie-2: #eb6834;
+  --serie-3: #1baf7a;
+
+  /* divergente para deformação (azul = abaixo de 1, vermelho = acima de 1) */
+  --div-frio: #2a78d6;
+  --div-neutro: #f0efec;
+  --div-quente: #e34948;
+
+  /* sequencial para ω */
+  --seq-100: #cde2fb;
+  --seq-250: #86b6ef;
+  --seq-400: #3987e5;
+  --seq-550: #1c5cab;
+  --seq-700: #0d366b;
+
+  /* semáforo de propriedades */
+  --bom: #008300;
+  --bom-fundo: #e3f2e3;
+  --ruim: #b03a3a;
+  --ruim-fundo: #f7e8e8;
+
+  --raio: 10px;
+  --raio-p: 6px;
+  --sombra: 0 1px 2px rgb(0 0 0 / 6%), 0 6px 20px -12px rgb(0 0 0 / 22%);
+
+  --fonte-titulo: ui-serif, Georgia, 'Times New Roman', serif;
+  --fonte: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --fonte-mono: ui-monospace, 'SF Mono', 'Cascadia Mono', Menlo, Consolas, monospace;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    color-scheme: dark;
+    --surface-0: #131312;
+    --surface-1: #1a1a19;
+    --surface-2: #242422;
+    --surface-3: #2f2f2c;
+    --borda: #3a3a36;
+    --borda-forte: #55554f;
+    --ink-1: #ffffff;
+    --ink-2: #c3c2b7;
+    --ink-3: #949289;
+    --acento: #3987e5;
+    --acento-suave: #16305a;
+    --serie-1: #3987e5;
+    --serie-2: #d95926;
+    --serie-3: #199e70;
+    --div-frio: #3987e5;
+    --div-neutro: #383835;
+    --div-quente: #e66767;
+    --seq-100: #0d366b;
+    --seq-250: #184f95;
+    --seq-400: #256abf;
+    --seq-550: #3987e5;
+    --seq-700: #9ec5f4;
+    --bom: #4caf50;
+    --bom-fundo: #17301a;
+    --ruim: #ef7a7a;
+    --ruim-fundo: #35191a;
+    --sombra: 0 1px 2px rgb(0 0 0 / 40%), 0 8px 24px -14px rgb(0 0 0 / 70%);
+  }
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --surface-0: #131312;
+  --surface-1: #1a1a19;
+  --surface-2: #242422;
+  --surface-3: #2f2f2c;
+  --borda: #3a3a36;
+  --borda-forte: #55554f;
+  --ink-1: #ffffff;
+  --ink-2: #c3c2b7;
+  --ink-3: #949289;
+  --acento: #3987e5;
+  --acento-suave: #16305a;
+  --serie-1: #3987e5;
+  --serie-2: #d95926;
+  --serie-3: #199e70;
+  --div-frio: #3987e5;
+  --div-neutro: #383835;
+  --div-quente: #e66767;
+  --seq-100: #0d366b;
+  --seq-250: #184f95;
+  --seq-400: #256abf;
+  --seq-550: #3987e5;
+  --seq-700: #9ec5f4;
+  --bom: #4caf50;
+  --bom-fundo: #17301a;
+  --ruim: #ef7a7a;
+  --ruim-fundo: #35191a;
+  --sombra: 0 1px 2px rgb(0 0 0 / 40%), 0 8px 24px -14px rgb(0 0 0 / 70%);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--surface-0);
+  color: var(--ink-1);
+  font-family: var(--fonte);
+  font-size: 16px;
+  line-height: 1.6;
+  -webkit-text-size-adjust: 100%;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  font-family: var(--fonte-titulo);
+  font-weight: 600;
+  line-height: 1.25;
+  margin: 0 0 0.5em;
+  letter-spacing: -0.01em;
+}
+
+a {
+  color: var(--acento);
+  text-underline-offset: 2px;
+}
+
+code,
+kbd,
+samp {
+  font-family: var(--fonte-mono);
+  font-size: 0.9em;
+}
+
+:where(button, select, input, textarea):focus-visible,
+a:focus-visible,
+[tabindex]:focus-visible {
+  outline: 2px solid var(--acento);
+  outline-offset: 2px;
+}
+
+.limite {
+  max-width: 1240px;
+  margin-inline: auto;
+  padding-inline: clamp(1rem, 4vw, 2.5rem);
+}
+
+.rodape-monorepo {
+  border-top: 1px solid var(--borda);
+  margin-top: 4rem;
+  padding-block: 2rem 3rem;
+  color: var(--ink-2);
+  font-size: 0.875rem;
+}
+
+/* Conteúdo apenas para leitores de tela. */
+.so-leitor {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.pular-para-conteudo {
+  position: absolute;
+  left: -9999px;
+  z-index: 100;
+  padding: 0.6rem 1rem;
+  background: var(--surface-1);
+  border: 1px solid var(--borda-forte);
+  border-radius: var(--raio-p);
+}
+.pular-para-conteudo:focus {
+  left: 1rem;
+  top: 1rem;
+}
+
+@media print {
+  body {
+    background: #fff;
+    color: #000;
+  }
+}

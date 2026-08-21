@@ -1,0 +1,16 @@
+{
+  "name": "simul-projcarto",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Monorepo de simuladores didáticos de projeções cartográficas, publicados como páginas estáticas.",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "test": "node --test",
+    "serve": "python3 -m http.server 8080",
+    "dados:costas": "node tools/build-land.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
