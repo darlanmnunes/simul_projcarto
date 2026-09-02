@@ -1,8 +1,8 @@
 <div align="center">
 
-# 🗺️ simul_projcarto
+# 🗺️ Simuladores de Projeções Cartográficas
 
-**Simuladores didáticos de Projeções Cartográficas**, direto no navegador — sem instalar nada.
+**Material didático e interativo da disciplina**, direto no navegador — sem instalar nada.
 
 [![Licença MIT](https://img.shields.io/badge/licença-MIT-blue.svg)](LICENSE)
 [![Node ≥ 20](https://img.shields.io/badge/node-%E2%89%A5%2020-339933?logo=node.js&logoColor=white)](package.json)

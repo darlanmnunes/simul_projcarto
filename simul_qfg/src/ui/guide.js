@@ -25,7 +25,10 @@ export function criarRoteiro(container, { aplicarEstado, irParaAba }) {
       <div class="roteiro-exercicios" data-exercicios></div>
       <nav class="roteiro-navegacao">
         <button type="button" class="botao" data-anterior>← Passo anterior</button>
-        <button type="button" class="botao botao-principal" data-proximo>Próximo passo →</button>
+        <div class="roteiro-navegacao-fim">
+          <button type="button" class="botao" data-abrir-aba hidden></button>
+          <button type="button" class="botao botao-principal" data-proximo>Próximo passo →</button>
+        </div>
       </nav>
     </article>`;
 
@@ -36,6 +39,7 @@ export function criarRoteiro(container, { aplicarEstado, irParaAba }) {
   const areaExercicios = container.querySelector('[data-exercicios]');
   const btnAnterior = container.querySelector('[data-anterior]');
   const btnProximo = container.querySelector('[data-proximo]');
+  const btnAbrirAba = container.querySelector('[data-abrir-aba]');
 
   trilha.innerHTML = PASSOS.map(
     (passo, i) =>
@@ -48,6 +52,10 @@ export function criarRoteiro(container, { aplicarEstado, irParaAba }) {
 
   btnAnterior.addEventListener('click', () => ir(indiceAtual - 1));
   btnProximo.addEventListener('click', () => ir(indiceAtual + 1));
+  btnAbrirAba.addEventListener('click', () => {
+    const passo = PASSOS[indiceAtual];
+    if (passo.aba && passo.aba !== 'roteiro') irParaAba(passo.aba);
+  });
 
   let indiceAtual = 0;
 
@@ -55,7 +63,12 @@ export function criarRoteiro(container, { aplicarEstado, irParaAba }) {
     const limitado = Math.max(0, Math.min(PASSOS.length - 1, indice));
     const passo = PASSOS[limitado];
     aplicarEstado({ ...passo.estado, passoGuia: limitado });
-    if (passo.aba && passo.aba !== 'roteiro') irParaAba(passo.aba, { manterRoteiro: true });
+  }
+
+  /** Rótulo da aba tal como aparece na barra de abas, sem repeti-lo aqui. */
+  function nomeDaAba(aba) {
+    const botao = document.querySelector(`[role="tab"][data-aba="${aba}"]`);
+    return botao ? botao.textContent.trim() : aba;
   }
 
   function renderizar(indice) {
@@ -66,6 +79,11 @@ export function criarRoteiro(container, { aplicarEstado, irParaAba }) {
     texto.innerHTML = passo.texto;
     btnAnterior.disabled = indice === 0;
     btnProximo.disabled = indice === PASSOS.length - 1;
+    // a cena do passo já foi aplicada; a troca de aba fica a cargo do aluno,
+    // para que o texto do roteiro não desapareça a cada avanço
+    const temAba = Boolean(passo.aba) && passo.aba !== 'roteiro';
+    btnAbrirAba.hidden = !temAba;
+    if (temAba) btnAbrirAba.textContent = `Ver em ${nomeDaAba(passo.aba)} →`;
     for (const botao of trilha.querySelectorAll('[data-passo]')) {
       const ativo = Number(botao.dataset.passo) === indice;
       botao.setAttribute('aria-current', ativo ? 'step' : 'false');

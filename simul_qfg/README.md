@@ -13,7 +13,7 @@ versão publicada em [`/simul_qfg/`](https://darlanmnunes.github.io/simul_projca
 
 | Aba | Conteúdo |
 |---|---|
-| **Roteiro guiado** | Dez passos encadeados, do problema inicial ao Theorema Egregium; cada passo configura o simulador sozinho e traz exercícios de resposta autocorrigida. |
+| **Roteiro guiado** | Dez passos encadeados, do problema inicial ao Theorema Egregium; cada passo configura o simulador sozinho, oferece um atalho para a aba correspondente e traz exercícios de resposta autocorrigida. |
 | **Mapa e Tissot** | Mapa-múndi na projeção escolhida, com graticulado, contornos costeiros, indicatrizes de Tissot em malha regular e campo de deformação colorido por h, k, p, a ou ω. |
 | **Lupa diferencial** | O elemento infinitesimal na superfície e sua imagem no plano, lado a lado e na mesma escala de desenho. |
 | **Propriedades** | Semáforo de conformidade, equivalência e equidistância com resíduos numéricos, e perfis de h, k, p e ω em função da latitude. |
