@@ -1,0 +1,26 @@
+{
+  "title": "Projeções Cartográficas em interação: simuladores web de apoio às aulas teóricas e práticas da disciplina EAM 431 - Projeções Cartográficas (UFV)",
+  "upload_type": "software",
+  "description": "<p>Simuladores web de apoio às aulas teóricas e práticas da disciplina EAM 431 - Projeções Cartográficas, do curso de graduação em Engenharia de Agrimensura e Cartográfica da Universidade Federal de Viçosa. Cada simulador é uma página estática, em HTML, CSS e JavaScript sem bibliotecas, que refaz no navegador os cálculos da aula com a notação da disciplina. A primeira versão traz o simulador das três quantidades fundamentais de Gauss: as QFG na superfície de referência (e, f, g) e no plano (E, F, G), os fatores de escala no meridiano e no paralelo, o ângulo entre as imagens do meridiano e do paralelo, a indicatriz de Tissot, o fator de área e a deformação angular máxima, em 13 projeções sobre o GRS80, o WGS84 e a esfera, com roteiro guiado, exercícios autocorrigidos e a tabela de correspondência com a notação de Snyder (1987) e do PROJ.</p><p>Simuladores no navegador: https://darlanmnunes.github.io/simul_projcarto/</p><p>Licenças: o conteúdo didático (textos dos roteiros e dos exercícios, READMEs e textos das páginas) está sob CC BY-NC 4.0; o código está sob a licença MIT. Os contornos do Natural Earth são de domínio público, e os logotipos institucionais não fazem parte do pacote. Detalhes no arquivo NOTICE.</p>",
+  "creators": [
+    {
+      "name": "Nunes, Darlan Miranda",
+      "orcid": "0000-0001-5566-7919",
+      "affiliation": "Setor de Engenharia de Agrimensura e Cartográfica, Departamento de Engenharia Civil, Universidade Federal de Viçosa"
+    }
+  ],
+  "license": "cc-by-nc-4.0",
+  "language": "por",
+  "keywords": [
+    "projeções cartográficas",
+    "cartografia",
+    "geodésia",
+    "quantidades fundamentais de Gauss",
+    "teoria das distorções",
+    "indicatriz de Tissot",
+    "simulador",
+    "JavaScript",
+    "material didático",
+    "Engenharia de Agrimensura e Cartográfica"
+  ]
+}

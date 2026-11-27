@@ -11,6 +11,7 @@ import { DEG, RAD } from '../math/ellipsoid.js';
 import { amostrarCampo, analisarPonto, METRICAS } from '../math/gauss.js';
 import { deltaLongitude } from '../math/projections.js';
 import { jacobianoNumerico } from '../math/deriv.js';
+import { htmlComIndices } from './simbolos.js';
 
 // Recorte em latitude do desenho. Fica meio grau dentro do limite de domínio
 // da Mercator (85°) para que a última faixa de células do campo e o contorno da
@@ -84,8 +85,8 @@ export function criarMapa(canvas, { aoEscolherPonto, elementoLegenda, elementoDi
     const metrica = METRICAS[contexto.estado.metrica];
     const valor = r.valido ? metrica.extrair(r) : NaN;
     elementoDica.hidden = false;
-    elementoDica.textContent = Number.isFinite(valor)
-      ? `φ ${(alvo.phi * RAD).toFixed(2)}°  λ ${(alvo.lam * RAD).toFixed(2)}°  ·  ${metrica.id} = ${valor.toFixed(4)}${metrica.unidade}`
+    elementoDica.innerHTML = Number.isFinite(valor)
+      ? `φ ${(alvo.phi * RAD).toFixed(2)}°  λ ${(alvo.lam * RAD).toFixed(2)}° | ${htmlComIndices(metrica.simbolo)} = ${valor.toFixed(4)}${metrica.unidade}`
       : `φ ${(alvo.phi * RAD).toFixed(2)}°  λ ${(alvo.lam * RAD).toFixed(2)}°`;
     const caixa = canvas.getBoundingClientRect();
     elementoDica.style.left = `${ev.clientX - caixa.left}px`;
@@ -543,12 +544,12 @@ function coresAtuais() {
 
 /**
  * Escala de cor do campo de deformação.
- * ω só cresce a partir de zero → rampa sequencial de uma única matiz.
- * h, k, p e a divergem em torno de 1 → rampa divergente com cinza no meio.
+ * ϖ só cresce a partir de zero → rampa sequencial de uma única matiz.
+ * m_φ, m_λ, σ e a divergem em torno de 1 → rampa divergente com cinza no meio.
  */
 export function criarEscalaDeCor(metrica, min, max, cor) {
   if (!metrica.divergente) {
-    // ω vale exatamente zero nas projeções conformes; sem este piso, o resíduo
+    // ϖ vale exatamente zero nas projeções conformes; sem este piso, o resíduo
     // da derivação numérica (~1e-9°) seria esticado até o topo da rampa e o
     // mapa mentiria, mostrando deformação onde não há nenhuma
     if (max < LIMIAR_NULO) return () => cor.seq[0];
@@ -607,10 +608,10 @@ function atualizarLegenda(elemento, estado, campo, cor) {
   if (uniforme) {
     const valor = campo.metrica.divergente ? campo.max : 0;
     elemento.innerHTML = `
-      <span class="legenda-rotulo">${campo.metrica.rotulo}</span>
+      <span class="legenda-rotulo">${htmlComIndices(campo.metrica.rotulo)}</span>
       <span class="legenda-uniforme">
-        constante em todo o mapa: ${valor.toFixed(6)}${campo.metrica.unidade}
-        — a projeção não deforma nesta grandeza.
+        constante em todo o mapa: ${valor.toFixed(6)}${campo.metrica.unidade}.
+        A projeção não deforma nesta grandeza.
       </span>`;
     return;
   }
@@ -621,7 +622,7 @@ function atualizarLegenda(elemento, estado, campo, cor) {
     paradas.push(`${escala(valor)} ${t * 100}%`);
   }
   elemento.innerHTML = `
-    <span class="legenda-rotulo">${campo.metrica.rotulo}</span>
+    <span class="legenda-rotulo">${htmlComIndices(campo.metrica.rotulo)}</span>
     <span class="legenda-barra" style="background: linear-gradient(90deg, ${paradas.join(', ')})"></span>
     <span class="legenda-extremos">
       <span>${campo.min.toFixed(3)}${campo.metrica.unidade}</span>

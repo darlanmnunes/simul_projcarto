@@ -8,6 +8,7 @@
 
 import { PASSOS } from '../content/steps.js';
 import { EXERCICIOS_POR_PASSO } from '../content/exercises.js';
+import { htmlComIndices } from './simbolos.js';
 
 export function criarRoteiro(container, { aplicarEstado, irParaAba }) {
   const respostas = new Map();
@@ -43,7 +44,7 @@ export function criarRoteiro(container, { aplicarEstado, irParaAba }) {
 
   trilha.innerHTML = PASSOS.map(
     (passo, i) =>
-      `<li><button type="button" data-passo="${i}"><span>${i + 1}</span>${passo.titulo}</button></li>`,
+      `<li><button type="button" data-passo="${i}"><span>${i + 1}</span>${htmlComIndices(passo.titulo)}</button></li>`,
   ).join('');
   trilha.addEventListener('click', (ev) => {
     const botao = ev.target.closest('[data-passo]');
@@ -75,8 +76,8 @@ export function criarRoteiro(container, { aplicarEstado, irParaAba }) {
     indiceAtual = indice;
     const passo = PASSOS[indice];
     contador.textContent = `Passo ${indice + 1} de ${PASSOS.length}`;
-    titulo.textContent = passo.titulo;
-    texto.innerHTML = passo.texto;
+    titulo.innerHTML = htmlComIndices(passo.titulo);
+    texto.innerHTML = htmlComIndices(passo.texto);
     btnAnterior.disabled = indice === 0;
     btnProximo.disabled = indice === PASSOS.length - 1;
     // a cena do passo já foi aplicada; a troca de aba fica a cargo do aluno,
@@ -145,20 +146,20 @@ export function criarRoteiro(container, { aplicarEstado, irParaAba }) {
         : `<div class="exercicio-opcoes" role="radiogroup">
              ${ex.opcoes
                .map(
-                 (opcao, i) => `<label><input type="radio" name="${ex.id}" value="${i}"> <span>${opcao}</span></label>`,
+                 (opcao, i) => `<label><input type="radio" name="${ex.id}" value="${i}"> <span>${htmlComIndices(opcao)}</span></label>`,
                )
                .join('')}
            </div>`;
     return `
       <form class="exercicio" data-exercicio="${ex.id}">
-        <p class="exercicio-pergunta">${ex.pergunta}</p>
+        <p class="exercicio-pergunta">${htmlComIndices(ex.pergunta)}</p>
         ${entrada}
         <div class="exercicio-acoes">
           <button type="submit" class="botao botao-principal">Conferir</button>
           ${ex.estado ? '<button type="button" class="botao" data-configurar>Configurar o simulador</button>' : ''}
           <button type="button" class="botao botao-discreto" data-dica>Ver dica</button>
         </div>
-        <p class="exercicio-dica" hidden>${ex.dica}</p>
+        <p class="exercicio-dica" hidden>${htmlComIndices(ex.dica)}</p>
         <p class="exercicio-resultado" hidden></p>
       </form>`;
   }
@@ -176,10 +177,10 @@ export function criarRoteiro(container, { aplicarEstado, irParaAba }) {
     alvo.hidden = false;
     alvo.className = `exercicio-resultado ${acertou ? 'certo' : 'errado'}`;
     alvo.innerHTML = acertou
-      ? `<strong>Correto.</strong> ${ex.explicacao}`
+      ? `<strong>Correto.</strong> ${htmlComIndices(ex.explicacao)}`
       : `<strong>Ainda não.</strong> ${
           ex.tipo === 'numerico'
-            ? `Tente de novo — a tolerância aceita é de ±${ex.tolerancia}.`
+            ? `Tente de novo: a tolerância aceita é de ±${ex.tolerancia}.`
             : 'Reveja o texto do passo e tente outra alternativa.'
         }`;
     if (ex.tipo === 'numerico') {

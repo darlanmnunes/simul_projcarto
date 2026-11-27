@@ -8,6 +8,7 @@
 
 import { PROJECOES_POR_ID, parametrosPadrao } from './math/projections.js';
 import { SUPERFICIES } from './math/ellipsoid.js';
+import { METRICAS, METRICAS_ANTIGAS } from './math/gauss.js';
 
 const PADRAO = {
   superficie: 'GRS80',
@@ -16,7 +17,7 @@ const PADRAO = {
   lat: -15.79, // Brasília: ponto de partida familiar aos alunos
   lon: -47.88,
   aba: 'roteiro',
-  metrica: 'omega',
+  metrica: 'varpi',
   mostrarCampo: false,
   mostrarTissot: true,
   mostrarCostas: true,
@@ -125,6 +126,13 @@ export function lerHash() {
       const n = Number(valor);
       if (Number.isFinite(n)) mudanca[chave] = n;
     } else mudanca[chave] = valor;
+  }
+
+  // links antigos usam h, k, p e omega (notação de Snyder e do PROJ)
+  if ('metrica' in mudanca) {
+    const metrica = METRICAS_ANTIGAS[mudanca.metrica] || mudanca.metrica;
+    if (METRICAS[metrica]) mudanca.metrica = metrica;
+    else delete mudanca.metrica;
   }
 
   const def = PROJECOES_POR_ID[mudanca.projecao || estado.projecao];

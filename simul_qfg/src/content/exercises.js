@@ -15,19 +15,19 @@ export const EXERCICIOS = [
     id: 'ex-f-zero',
     passo: 'primeira-forma',
     tipo: 'escolha',
-    pergunta: 'Sobre o elipsoide parametrizado por (φ, λ), quanto vale F?',
-    opcoes: ['F = 0', 'F = M·N', 'F = N² cos²φ', 'F depende da longitude'],
+    pergunta: 'Sobre o elipsoide parametrizado por (φ, λ), quanto vale f?',
+    opcoes: ['f = 0', 'f = M·N', 'f = N² cos²φ', 'f depende da longitude'],
     resposta: 0,
-    dica: 'F mede o produto escalar entre as direções do meridiano e do paralelo.',
+    dica: 'f mede o produto escalar entre as direções do meridiano e do paralelo.',
     explicacao:
-      'F = 0 porque meridianos e paralelos se cortam em ângulo reto sobre o elipsoide. ' +
-      'Um F diferente de zero indicaria um sistema de coordenadas não ortogonal.',
+      'f = 0 porque meridianos e paralelos se cortam em ângulo reto sobre o elipsoide. ' +
+      'Um f diferente de zero indicaria um sistema de coordenadas não ortogonal.',
   },
   {
     id: 'ex-g-polo',
     passo: 'primeira-forma',
     tipo: 'escolha',
-    pergunta: 'O que acontece com G = N² cos²φ quando φ tende a 90°?',
+    pergunta: 'O que acontece com g = N² cos²φ quando φ tende a 90°?',
     opcoes: [
       'Tende a zero: o paralelo degenera em um ponto',
       'Tende ao infinito: o paralelo cresce sem limite',
@@ -37,17 +37,17 @@ export const EXERCICIOS = [
     resposta: 0,
     dica: 'O raio do paralelo é N cos φ. Quanto mede o paralelo de 90°?',
     explicacao:
-      'No polo o paralelo se reduz a um ponto e G se anula. É por isso que k = √G′/√G ' +
+      'No polo o paralelo se reduz a um ponto e g se anula. É por isso que m_λ = √G/√g ' +
       'perde sentido exatamente ali, e o simulador recusa o cálculo nos polos.',
   },
   {
     id: 'ex-mercator-60',
-    grandeza: 'k',
-    passo: 'h-e-k',
+    grandeza: 'mLambda',
+    passo: 'fatores-de-escala',
     tipo: 'numerico',
     pergunta:
-      'Na Mercator esférica, em φ = 60°, qual é o fator de escala k no paralelo? ' +
-      '(leia no painel ou calcule: k = sec φ)',
+      'Na Mercator esférica, em φ = 60°, qual é o fator de escala m_λ no paralelo? ' +
+      '(leia no painel ou calcule: m_λ = sec φ)',
     estado: {
       projecao: 'mercator',
       superficie: 'ESFERA',
@@ -59,15 +59,15 @@ export const EXERCICIOS = [
     tolerancia: 0.01,
     dica: 'sec 60° = 1 / cos 60° = 1 / 0,5.',
     explicacao:
-      'k = sec 60° = 2. Como a Mercator é conforme, h vale o mesmo, e a área aparece ' +
-      'multiplicada por p = h·k = 4.',
+      'm_λ = sec 60° = 2. Como a Mercator é conforme, m_φ vale o mesmo, e a área aparece ' +
+      'multiplicada por σ = m_φ·m_λ = 4.',
   },
   {
     id: 'ex-mercator-area',
-    grandeza: 'p',
-    passo: 'h-e-k',
+    grandeza: 'sigma',
+    passo: 'fatores-de-escala',
     tipo: 'numerico',
-    pergunta: 'Ainda em φ = 60° na Mercator esférica, quanto vale a deformação areal p?',
+    pergunta: 'Ainda em φ = 60° na Mercator esférica, quanto vale o fator de área σ?',
     estado: {
       projecao: 'mercator',
       superficie: 'ESFERA',
@@ -77,18 +77,18 @@ export const EXERCICIOS = [
     },
     resposta: 4,
     tolerancia: 0.02,
-    dica: 'Em uma projeção conforme, θ′ = 90° e p = h·k.',
+    dica: 'Em uma projeção conforme, θ′ = 90° e σ = m_φ·m_λ.',
     explicacao:
-      'p = h·k·sen θ′ = 2 × 2 × 1 = 4. A Groenlândia parece ter o tamanho da África ' +
+      'σ = m_φ·m_λ·sen θ′ = 2 × 2 × 1 = 4. A Groenlândia parece ter o tamanho da África ' +
       'exatamente por causa desse fator.',
   },
   {
     id: 'ex-plate-carree',
-    grandeza: 'h',
+    grandeza: 'mPhi',
     passo: 'plano',
     tipo: 'numerico',
     pergunta:
-      'Na Equidistante Cilíndrica (Plate Carrée), qual é o valor de h — em qualquer latitude?',
+      'Na Equidistante Cilíndrica (Plate Carrée), qual é o valor de m_φ, em qualquer latitude?',
     estado: {
       projecao: 'equidistante_cilindrica',
       superficie: 'GRS80',
@@ -100,8 +100,8 @@ export const EXERCICIOS = [
     tolerancia: 1e-4,
     dica: 'Nessa projeção y é o próprio comprimento do arco de meridiano.',
     explicacao:
-      'h = 1 sempre, porque √E′·dφ = √E·dφ ao longo do meridiano. Ela é equidistante ' +
-      'nos meridianos — e apenas neles.',
+      'm_φ = 1 sempre, porque √E·dφ = √e·dφ ao longo do meridiano. Ela é equidistante ' +
+      'nos meridianos, e apenas neles.',
   },
   {
     id: 'ex-theta-sinusoidal',
@@ -117,20 +117,20 @@ export const EXERCICIOS = [
       lat: 45,
       lon: 100,
     },
-    opcoes: ['Diferente de 90°, porque F′ ≠ 0', 'Exatamente 90°, porque F = 0 na superfície', 'Sempre 45°', 'Indefinido'],
+    opcoes: ['Diferente de 90°, porque F ≠ 0', 'Exatamente 90°, porque f = 0 na superfície', 'Sempre 45°', 'Indefinido'],
     resposta: 0,
-    dica: 'Leia F′ no painel de leitura. Ele é nulo?',
+    dica: 'Leia F no painel de leitura. Ele é nulo?',
     explicacao:
-      'F′ ≠ 0 e θ′ se afasta de 90°. A ortogonalidade do graticulado na superfície ' +
+      'F ≠ 0 e θ′ se afasta de 90°. A ortogonalidade do graticulado na superfície ' +
       'não obriga a ortogonalidade no mapa: é uma propriedade da projeção, não do elipsoide.',
   },
   {
     id: 'ex-equivalente',
-    grandeza: 'p',
+    grandeza: 'sigma',
     passo: 'tissot',
     tipo: 'numerico',
     pergunta:
-      'Na Cilíndrica Equivalente de Lambert com paralelo padrão em 30°, quanto vale p em φ = 75°?',
+      'Na Cilíndrica Equivalente de Lambert com paralelo padrão em 30°, quanto vale σ em φ = 75°?',
     estado: {
       projecao: 'cilindrica_equivalente',
       superficie: 'GRS80',
@@ -142,31 +142,31 @@ export const EXERCICIOS = [
     tolerancia: 1e-4,
     dica: 'O nome da projeção já responde. Confira no painel.',
     explicacao:
-      'p = 1 em todo o mapa — é a definição de equivalência. Em 75° a indicatriz está muito ' +
-      'achatada (ω grande), mas sua área continua exata.',
+      'σ = 1 em todo o mapa: é a definição de equivalência. Em 75° a indicatriz está muito ' +
+      'achatada (ϖ grande), mas sua área continua exata.',
   },
   {
-    id: 'ex-tissot-omega',
-    passo: 'omega-p',
+    id: 'ex-tissot-varpi',
+    passo: 'varpi-sigma',
     tipo: 'numerico',
     pergunta:
-      'Uma indicatriz tem semieixos a = 1,4 e b = 0,8. Qual é a deformação angular máxima ω, em graus?',
+      'Uma indicatriz tem semieixos a = 1,4 e b = 0,8. Qual é a deformação angular máxima ϖ, em graus?',
     resposta: 31.66,
     tolerancia: 0.5,
-    dica: 'sen(ω/2) = (a − b)/(a + b) = 0,6/2,2.',
+    dica: 'sen(ϖ/2) = (a − b)/(a + b) = 0,6/2,2.',
     explicacao:
-      'sen(ω/2) = 0,6/2,2 = 0,2727 → ω/2 = 15,83° → ω = 31,66°. Um ângulo medido no mapa pode ' +
+      'sen(ϖ/2) = 0,6/2,2 = 0,2727 → ϖ/2 = 15,83° → ϖ = 31,66°. Um ângulo medido no mapa pode ' +
       'diferir do verdadeiro em até esse valor.',
   },
   {
-    id: 'ex-tissot-p',
-    passo: 'omega-p',
+    id: 'ex-tissot-sigma',
+    passo: 'varpi-sigma',
     tipo: 'numerico',
-    pergunta: 'Para a mesma indicatriz (a = 1,4 e b = 0,8), quanto vale a deformação areal p?',
+    pergunta: 'Para a mesma indicatriz (a = 1,4 e b = 0,8), quanto vale o fator de área σ?',
     resposta: 1.12,
     tolerancia: 0.01,
     dica: 'A área de uma elipse é π·a·b; a do círculo original, π.',
-    explicacao: 'p = a·b = 1,4 × 0,8 = 1,12 — a área aparece 12 % maior do que a real.',
+    explicacao: 'σ = a·b = 1,4 × 0,8 = 1,12: a área aparece 12 % maior do que a real.',
   },
   {
     id: 'ex-conforme-equivalente',
@@ -174,21 +174,21 @@ export const EXERCICIOS = [
     tipo: 'escolha',
     pergunta: 'Uma mesma projeção pode ser conforme e equivalente ao mesmo tempo?',
     opcoes: [
-      'Não: isso exigiria h = k = 1 em todo ponto, ou seja, uma isometria',
+      'Não: isso exigiria m_φ = m_λ = 1 em todo ponto, ou seja, uma isometria',
       'Sim, desde que os paralelos padrão sejam bem escolhidos',
       'Sim, mas apenas sobre a esfera',
       'Sim, na Cônica Conforme de Lambert',
     ],
     resposta: 0,
-    dica: 'Junte as duas condições: h = k com θ′ = 90° e h·k·sen θ′ = 1.',
+    dica: 'Junte as duas condições: m_φ = m_λ com θ′ = 90° e m_φ·m_λ·sen θ′ = 1.',
     explicacao:
-      'Conformidade dá h = k e θ′ = 90°; equivalência dá h·k·sen θ′ = 1. Juntas obrigam ' +
-      'h = k = 1 em toda parte — uma isometria entre superfícies de curvaturas diferentes, ' +
+      'Conformidade dá m_φ = m_λ e θ′ = 90°; equivalência dá m_φ·m_λ·sen θ′ = 1. Juntas obrigam ' +
+      'm_φ = m_λ = 1 em toda parte, uma isometria entre superfícies de curvaturas diferentes, ' +
       'proibida pelo Theorema Egregium.',
   },
   {
     id: 'ex-utm-mc',
-    grandeza: 'k',
+    grandeza: 'mLambda',
     passo: 'escolher',
     tipo: 'numerico',
     pergunta:
@@ -202,9 +202,9 @@ export const EXERCICIOS = [
     },
     resposta: 0.9996,
     tolerancia: 1e-5,
-    dica: 'É o próprio k₀ — foi para isso que ele foi introduzido.',
+    dica: 'É o próprio k₀: foi para isso que ele foi introduzido.',
     explicacao:
-      'k = k₀ = 0,9996 no meridiano central. O coeficiente reduz a escala no centro do fuso ' +
+      'm_λ = k₀ = 0,9996 no meridiano central. O coeficiente reduz a escala no centro do fuso ' +
       'para que o excesso nas bordas fique menor, distribuindo melhor o erro.',
   },
   {
@@ -215,7 +215,7 @@ export const EXERCICIOS = [
       'Esse fator corresponde a qual desvio de escala, em ppm? (use sinal negativo para redução)',
     resposta: -400,
     tolerancia: 2,
-    dica: '(k − 1) × 10⁶.',
+    dica: '(m_λ − 1) × 10⁶.',
     explicacao:
       '(0,9996 − 1) × 10⁶ = −400 ppm, ou seja, 40 cm por quilômetro. Em uma poligonal de ' +
       '10 km, a distância na carta é 4 m menor que a medida no terreno reduzida ao elipsoide.',
@@ -234,8 +234,8 @@ export const EXERCICIOS = [
     resposta: 0,
     dica: 'Duas superfícies isométricas têm a mesma curvatura em pontos correspondentes.',
     explicacao:
-      'A curvatura se calcula só a partir de E, F, G e suas derivadas. Como ela difere entre ' +
-      'elipsoide e plano, não existe correspondência que preserve todas as distâncias — ' +
+      'A curvatura se calcula só a partir de e, f, g e suas derivadas. Como ela difere entre ' +
+      'elipsoide e plano, não existe correspondência que preserve todas as distâncias, ' +
       'nem hoje, nem nunca.',
   },
 ];

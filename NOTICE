@@ -1,0 +1,23 @@
+Projeções Cartográficas em interação (EAM 431 - Projeções Cartográficas, UFV)
+Copyright (c) 2026 Darlan Miranda Nunes
+
+Licenças deste repositório
+- Código (HTML, CSS, JavaScript, testes, scripts em tools/, workflows): MIT (LICENSE).
+- Conteúdo didático (textos dos roteiros e dos exercícios em src/content/, textos
+  explicativos das páginas, tabela de notação, READMEs, miniaturas da página):
+  CC BY-NC 4.0 (LICENSE-CONTEUDO).
+
+Dados e recursos de terceiros, fora das licenças acima
+
+1. Natural Earth, contornos de terras 1:110 m (ne_110m_land)
+   simul_qfg/data/land-110m.json é uma versão simplificada, gerada por tools/build-land.mjs.
+   https://www.naturalearthdata.com/ (domínio público)
+
+2. Fonte Arimo
+   Carregada do Google Fonts pelas páginas; não é distribuída aqui.
+   https://fonts.google.com/specimen/Arimo (Apache License 2.0)
+
+3. Logotipos institucionais
+   assets/identidade/ufv.png (Universidade Federal de Viçosa) e assets/identidade/eam_selo.png e
+   eam_nome.png (curso de Engenharia de Agrimensura e Cartográfica), usados no README e nas
+   páginas. São marcas institucionais, não cobertas pelas licenças deste repositório.

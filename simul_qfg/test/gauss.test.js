@@ -17,67 +17,67 @@ const pertoRel = (a, b, tol, msg) =>
 
 /* ------------------------------------------------ QFG da superfície */
 
-test('E = M², F = 0, G = N²cos²φ e o discriminante EG − F² = (MN cos φ)²', () => {
+test('e = M², f = 0, g = N²cos²φ e o discriminante eg − f² = (MN cos φ)²', () => {
   for (const [g] of AMOSTRA) {
     const phi = g * DEG;
     const q = qfgSuperficie(GRS80, phi);
-    pertoRel(q.E, raioMeridiano(GRS80, phi) ** 2, 1e-15, 'E = M²');
-    assert.equal(q.F, 0);
-    pertoRel(q.G, (grandeNormal(GRS80, phi) * Math.cos(phi)) ** 2, 1e-15, 'G = N²cos²φ');
-    pertoRel(Math.sqrt(q.disc), q.raizDisc, 1e-12, '√(EG − F²) = MN cos φ');
+    pertoRel(q.e, raioMeridiano(GRS80, phi) ** 2, 1e-15, 'e = M²');
+    assert.equal(q.f, 0);
+    pertoRel(q.g, (grandeNormal(GRS80, phi) * Math.cos(phi)) ** 2, 1e-15, 'g = N²cos²φ');
+    pertoRel(Math.sqrt(q.disc), q.raizDisc, 1e-12, '√(eg − f²) = MN cos φ');
   }
 });
 
 /* ------------------------------------- valores analíticos conhecidos */
 
-test('Mercator esférica: h = k = sec φ, F′ = 0, ω = 0 e p = sec²φ', () => {
+test('Mercator esférica: m_φ = m_λ = sec φ, F = 0, ϖ = 0 e σ = sec²φ', () => {
   const proj = criarProjecao('mercator', ESFERA, { lon0: 0, lat1: 0 });
   for (const [g, l] of AMOSTRA) {
     const r = analisarPonto(proj, g * DEG, l * DEG);
     const sec = 1 / Math.cos(g * DEG);
-    pertoRel(r.h, sec, 1e-9, `h em ${g}°`);
-    pertoRel(r.k, sec, 1e-9, `k em ${g}°`);
-    pertoRel(r.p, sec * sec, 1e-9, `p em ${g}°`);
-    assert.ok(Math.abs(r.plano.F) / Math.sqrt(r.plano.E * r.plano.G) < 1e-10, 'F′ = 0');
-    assert.ok(r.omega * RAD < 1e-6, 'ω = 0');
+    pertoRel(r.mPhi, sec, 1e-9, `m_φ em ${g}°`);
+    pertoRel(r.mLambda, sec, 1e-9, `m_λ em ${g}°`);
+    pertoRel(r.sigma, sec * sec, 1e-9, `σ em ${g}°`);
+    assert.ok(Math.abs(r.plano.F) / Math.sqrt(r.plano.E * r.plano.G) < 1e-10, 'F = 0');
+    assert.ok(r.varpi * RAD < 1e-6, 'ϖ = 0');
     pertoRel(r.a, r.b, 1e-8, 'indicatriz circular');
   }
 });
 
-test('Plate Carrée esférica: h = 1 e k = sec φ', () => {
+test('Plate Carrée esférica: m_φ = 1 e m_λ = sec φ', () => {
   const proj = criarProjecao('equidistante_cilindrica', ESFERA, { lon0: 0, lat1: 0 });
   for (const [g, l] of AMOSTRA) {
     const r = analisarPonto(proj, g * DEG, l * DEG);
-    pertoRel(r.h, 1, 1e-9, 'h = 1');
-    pertoRel(r.k, 1 / Math.cos(g * DEG), 1e-9, 'k = sec φ');
+    pertoRel(r.mPhi, 1, 1e-9, 'm_φ = 1');
+    pertoRel(r.mLambda, 1 / Math.cos(g * DEG), 1e-9, 'm_λ = sec φ');
     pertoRel(r.theta, Math.PI / 2, 1e-9, 'θ′ = 90°');
   }
 });
 
-test('Plate Carrée elipsoidal: h = 1 (y é o próprio arco de meridiano)', () => {
+test('Plate Carrée elipsoidal: m_φ = 1 (y é o próprio arco de meridiano)', () => {
   const proj = criarProjecao('equidistante_cilindrica', GRS80, { lon0: 0, lat1: 0 });
   for (const [g, l] of AMOSTRA) {
-    pertoRel(analisarPonto(proj, g * DEG, l * DEG).h, 1, 1e-9, `h = 1 em ${g}°`);
+    pertoRel(analisarPonto(proj, g * DEG, l * DEG).mPhi, 1, 1e-9, `m_φ = 1 em ${g}°`);
   }
 });
 
-test('Transversa de Mercator: k = k₀ sobre o meridiano central', () => {
+test('Transversa de Mercator: m_λ = k₀ sobre o meridiano central', () => {
   for (const sup of [ESFERA, GRS80]) {
     const proj = criarProjecao('transversa_mercator', sup, { lon0: -45, lat0: 0, k0: 0.9996 });
     for (const g of [-30, -10, 0, 20, 55]) {
       const r = analisarPonto(proj, g * DEG, -45 * DEG);
-      pertoRel(r.h, 0.9996, 1e-8, `h no MC em ${g}°`);
-      pertoRel(r.k, 0.9996, 1e-8, `k no MC em ${g}°`);
-      pertoRel(r.p, 0.9996 ** 2, 1e-8, `p no MC em ${g}°`);
+      pertoRel(r.mPhi, 0.9996, 1e-8, `m_φ no MC em ${g}°`);
+      pertoRel(r.mLambda, 0.9996, 1e-8, `m_λ no MC em ${g}°`);
+      pertoRel(r.sigma, 0.9996 ** 2, 1e-8, `σ no MC em ${g}°`);
     }
     // fator de escala cresce com o afastamento do meridiano central
     const perto0 = analisarPonto(proj, 20 * DEG, -44 * DEG);
     const longe = analisarPonto(proj, 20 * DEG, -42 * DEG);
-    assert.ok(longe.k > perto0.k, 'k cresce afastando-se do MC');
+    assert.ok(longe.mLambda > perto0.mLambda, 'm_λ cresce afastando-se do MC');
   }
 });
 
-test('projeções conformes: h = k, F′ = 0 e ω ≈ 0 em todo o domínio', () => {
+test('projeções conformes: m_φ = m_λ, F = 0 e ϖ ≈ 0 em todo o domínio', () => {
   const casos = [
     ['mercator', {}],
     ['transversa_mercator', { lon0: 0, lat0: 0, k0: 0.9996 }],
@@ -90,19 +90,19 @@ test('projeções conformes: h = k, F′ = 0 e ω ≈ 0 em todo o domínio', () 
       for (const [g, l] of AMOSTRA) {
         const r = analisarPonto(proj, g * DEG, l * DEG);
         if (!r.valido) continue;
-        pertoRel(r.h, r.k, 1e-7, `${id} h = k em ${g},${l}`);
+        pertoRel(r.mPhi, r.mLambda, 1e-7, `${id} m_φ = m_λ em ${g},${l}`);
         assert.ok(
           Math.abs(r.plano.F) / Math.sqrt(r.plano.E * r.plano.G) < 1e-7,
-          `${id}: F′ = 0 em ${g},${l}`,
+          `${id}: F = 0 em ${g},${l}`,
         );
-        assert.ok(r.omega * RAD < 1e-4, `${id}: ω ≈ 0 em ${g},${l}`);
-        pertoRel(r.formaComparada.ee, r.formaComparada.gg, 1e-7, `${id}: E′/E = G′/G`);
+        assert.ok(r.varpi * RAD < 1e-4, `${id}: ϖ ≈ 0 em ${g},${l}`);
+        pertoRel(r.formaComparada.ee, r.formaComparada.gg, 1e-7, `${id}: E/e = G/g`);
       }
     }
   }
 });
 
-test('projeções equivalentes: p = 1 e a·b = 1 em todo o domínio', () => {
+test('projeções equivalentes: σ = 1 e a·b = 1 em todo o domínio', () => {
   const casos = [
     ['cilindrica_equivalente', { lon0: 0, lat1: 30 }],
     ['conica_equivalente_albers', { lon0: 0, lat0: -15, lat1: -5, lat2: -40 }],
@@ -116,20 +116,20 @@ test('projeções equivalentes: p = 1 e a·b = 1 em todo o domínio', () => {
       for (const [g, l] of AMOSTRA) {
         const r = analisarPonto(proj, g * DEG, l * DEG);
         if (!r.valido) continue;
-        pertoRel(r.p, 1, 1e-7, `${id}: p = 1 em ${g},${l} (${sup.id})`);
+        pertoRel(r.sigma, 1, 1e-7, `${id}: σ = 1 em ${g},${l} (${sup.id})`);
         pertoRel(r.a * r.b, 1, 1e-7, `${id}: a·b = 1 em ${g},${l}`);
       }
     }
   }
 });
 
-test('Cônica Equidistante: h = 1; Azimutal Equidistante: escala radial unitária', () => {
+test('Cônica Equidistante: m_φ = 1; Azimutal Equidistante: escala radial unitária', () => {
   const conica = criarProjecao('conica_equidistante', GRS80, {
     lon0: 0, lat0: -15, lat1: -5, lat2: -40,
   });
   for (const [g, l] of AMOSTRA) {
     const r = analisarPonto(conica, g * DEG, l * DEG);
-    if (r.valido) pertoRel(r.h, 1, 1e-8, 'cônica equidistante h = 1');
+    if (r.valido) pertoRel(r.mPhi, 1, 1e-8, 'cônica equidistante m_φ = 1');
   }
   // Na azimutal equidistante a direção preservada é a radial: b ≤ 1 ≤ a.
   const azim = criarProjecao('azimutal_equidistante', ESFERA, { lon0: 0, lat0: 0 });
@@ -152,7 +152,7 @@ test('Azimutal Equidistante esférica: distância ao centro em verdadeira grande
 
 /* ------------------------------------------------ coerência interna */
 
-test('identidades internas: p = h k sen θ′ e a, b da SVD batem com Snyder', () => {
+test('identidades internas: σ = m_φ m_λ sen θ′ e a, b da SVD batem com Snyder', () => {
   const ids = [
     'equidistante_cilindrica', 'mercator', 'cilindrica_equivalente', 'transversa_mercator',
     'conica_conforme_lambert', 'conica_equivalente_albers', 'conica_equidistante',
@@ -164,14 +164,14 @@ test('identidades internas: p = h k sen θ′ e a, b da SVD batem com Snyder', (
     for (const [g, l] of AMOSTRA) {
       const r = analisarPonto(proj, g * DEG, l * DEG);
       if (!r.valido) continue;
-      pertoRel(r.p, r.h * r.k * r.senTheta, 1e-9, `${id}: p = h k sen θ′`);
+      pertoRel(r.sigma, r.mPhi * r.mLambda * r.senTheta, 1e-9, `${id}: σ = m_φ m_λ sen θ′`);
       pertoRel(r.a, r.aSnyder, 1e-7, `${id}: a (SVD) = a (Snyder)`);
       pertoRel(r.b, r.bSnyder, 1e-6, `${id}: b (SVD) = b (Snyder)`);
-      pertoRel(r.a * r.b, r.p, 1e-8, `${id}: a·b = p`);
-      pertoRel(r.a * r.a + r.b * r.b, r.h * r.h + r.k * r.k, 1e-8, `${id}: a² + b² = h² + k²`);
-      const omegaSnyder = 2 * Math.asin((r.aSnyder - r.bSnyder) / (r.aSnyder + r.bSnyder));
+      pertoRel(r.a * r.b, r.sigma, 1e-8, `${id}: a·b = σ`);
+      pertoRel(r.a * r.a + r.b * r.b, r.mPhi * r.mPhi + r.mLambda * r.mLambda, 1e-8, `${id}: a² + b² = m_φ² + m_λ²`);
+      const varpiSnyder = 2 * Math.asin((r.aSnyder - r.bSnyder) / (r.aSnyder + r.bSnyder));
       // em projeções conformes a − b sofre cancelamento: comparação absoluta
-      assert.ok(Math.abs(r.omega - omegaSnyder) < 1e-6, `${id}: ω coerente`);
+      assert.ok(Math.abs(r.varpi - varpiSnyder) < 1e-6, `${id}: ϖ coerente`);
     }
   }
 });
@@ -184,15 +184,15 @@ test('SVD 2×2 reconstrói a matriz original', () => {
     const su = Math.sin(s.anguloPlano);
     const cv = Math.cos(s.anguloSuperficie);
     const sv = Math.sin(s.anguloSuperficie);
-    const s2 = s.reflexao ? -s.sigma2 : s.sigma2;
+    const s2 = s.reflexao ? -s.valorMenor : s.valorMenor;
     // U · Σ · Vᵀ
-    const r11 = cu * s.sigma1 * cv + -su * s2 * -sv;
-    const r12 = cu * s.sigma1 * sv + -su * s2 * cv;
-    const r21 = su * s.sigma1 * cv + cu * s2 * -sv;
-    const r22 = su * s.sigma1 * sv + cu * s2 * cv;
+    const r11 = cu * s.valorMaior * cv + -su * s2 * -sv;
+    const r12 = cu * s.valorMaior * sv + -su * s2 * cv;
+    const r21 = su * s.valorMaior * cv + cu * s2 * -sv;
+    const r22 = su * s.valorMaior * sv + cu * s2 * cv;
     assert.ok(Math.abs(r11 - a11) < 1e-12 && Math.abs(r12 - a12) < 1e-12, 'linha 1');
     assert.ok(Math.abs(r21 - a21) < 1e-12 && Math.abs(r22 - a22) < 1e-12, 'linha 2');
-    assert.ok(s.sigma1 >= s.sigma2, 'σ₁ ≥ σ₂');
+    assert.ok(s.valorMaior >= s.valorMenor, 's₁ ≥ s₂');
   }
 });
 
@@ -214,7 +214,7 @@ test('derivadas numéricas concordam com as analíticas', () => {
 });
 
 test('escalas são invariantes à rotação do sistema plano', () => {
-  // h, k, θ′, p e ω dependem apenas da métrica: girar o plano não os altera.
+  // m_φ, m_λ, θ′, σ e ϖ dependem apenas da métrica: girar o plano não os altera.
   const proj = criarProjecao('conica_equivalente_albers', GRS80, {});
   const ang = 0.7;
   const girada = {
@@ -228,9 +228,9 @@ test('escalas são invariantes à rotação do sistema plano', () => {
     const a = analisarPonto(proj, g * DEG, l * DEG);
     const b = analisarPonto(girada, g * DEG, l * DEG);
     if (!a.valido || !b.valido) continue;
-    pertoRel(b.h, a.h, 1e-9, 'h invariante');
-    pertoRel(b.k, a.k, 1e-9, 'k invariante');
-    pertoRel(b.p, a.p, 1e-9, 'p invariante');
+    pertoRel(b.mPhi, a.mPhi, 1e-9, 'm_φ invariante');
+    pertoRel(b.mLambda, a.mLambda, 1e-9, 'm_λ invariante');
+    pertoRel(b.sigma, a.sigma, 1e-9, 'σ invariante');
     pertoRel(b.theta, a.theta, 1e-9, 'θ′ invariante');
   }
 });

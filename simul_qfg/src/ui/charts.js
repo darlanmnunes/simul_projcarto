@@ -1,11 +1,13 @@
 /**
  * Gráficos de perfil das deformações em função da latitude.
  *
- * São dois gráficos, nunca um só com dois eixos: h, k e p são adimensionais e
- * dividem o mesmo eixo; ω está em graus e tem gráfico próprio. Cada série é
+ * São dois gráficos, nunca um só com dois eixos: m_φ, m_λ e σ são adimensionais
+ * e dividem o mesmo eixo; ϖ está em graus e tem gráfico próprio. Cada série é
  * rotulada diretamente na ponta da linha, além da legenda, e há uma tabela
  * equivalente para leitura sem cor.
  */
+
+import { htmlComIndices, preencherTextoSvg } from './simbolos.js';
 
 const NS = 'http://www.w3.org/2000/svg';
 const MARGEM = { topo: 18, direita: 62, baixo: 30, esquerda: 52 };
@@ -26,7 +28,7 @@ export function criarGrafico(
   figura.innerHTML = `
     <figcaption>
       <span class="grafico-titulo">${titulo}</span>
-      <span class="grafico-descricao">${descricao}</span>
+      <span class="grafico-descricao">${htmlComIndices(descricao)}</span>
     </figcaption>
     <div class="grafico-area"><div class="grafico-dica" hidden></div></div>
     <ul class="grafico-legenda"></ul>
@@ -52,8 +54,8 @@ export function criarGrafico(
     const base = referencia === null ? 0 : referencia;
     const amplitude = Math.max(...valores.map((v) => Math.abs(v - base)));
     const constante = amplitude < PISO_RUIDO;
-    // h, k e p são razões: dobrar e reduzir à metade são desvios de mesmo peso,
-    // e só o eixo logarítmico os representa com a mesma altura. ω é um ângulo
+    // m_φ, m_λ e σ são razões: dobrar e reduzir à metade são desvios de mesmo peso,
+    // e só o eixo logarítmico os representa com a mesma altura. ϖ é um ângulo
     // aditivo, com zero significativo, e continua em escala linear.
     const emLog = escalaLog && !constante && valores.every((v) => v > 0);
     const paraEscala = (v) => (emLog ? Math.log(v) : v);
@@ -239,7 +241,7 @@ export function criarGrafico(
           .map((s) => {
             const ponto = maisProximo(s.pontos, grau);
             const v = ponto && Number.isFinite(ponto.valor) ? formatar(ponto.valor) : '—';
-            return `<span><i style="background:${s.cor}"></i>${s.rotulo} ${v}${unidade}</span>`;
+            return `<span><i style="background:${s.cor}"></i>${htmlComIndices(s.rotulo)} ${v}${unidade}</span>`;
           })
           .join('');
       dica.style.left = `${ev.clientX - caixa.left}px`;
@@ -252,14 +254,14 @@ export function criarGrafico(
       series
           .map(
           (s) =>
-            `<li><i style="background:${s.cor}${s.tracejado ? ';background-image:repeating-linear-gradient(90deg,transparent 0 2px,var(--surface-1) 2px 4px)' : ''}"></i>${s.rotulo} — ${s.descricao || ''}</li>`,
+            `<li><i style="background:${s.cor}${s.tracejado ? ';background-image:repeating-linear-gradient(90deg,transparent 0 2px,var(--surface-1) 2px 4px)' : ''}"></i>${htmlComIndices(s.rotulo)} - ${s.descricao || ''}</li>`,
         )
         .join('') +
       (constante
         ? `<li class="grafico-observacao">valor constante em toda a latitude: ${base.toFixed(4)}${unidade}</li>`
         : '') +
       (recorte
-        ? `<li class="grafico-observacao">a curva sai do quadro nas latitudes extremas — o intervalo completo vai de ${formatar(recorte.menor)} a ${formatar(recorte.extremo)}${unidade}</li>`
+        ? `<li class="grafico-observacao">a curva sai do quadro nas latitudes extremas; o intervalo completo vai de ${formatar(recorte.menor)} a ${formatar(recorte.extremo)}${unidade}</li>`
         : '') +
       (emLog ? '<li class="grafico-observacao">eixo vertical em escala logarítmica</li>' : '');
     legenda.hidden = false;
@@ -298,7 +300,7 @@ function maisProximo(pontos, grau) {
 
 function montarTabela(series, unidade) {
   const graus = series[0].pontos.filter((p) => p.grau % 15 === 0).map((p) => p.grau);
-  const cabecalho = `<tr><th scope="col">φ</th>${series.map((s) => `<th scope="col">${s.rotulo}${unidade}</th>`).join('')}</tr>`;
+  const cabecalho = `<tr><th scope="col">φ</th>${series.map((s) => `<th scope="col">${htmlComIndices(s.rotulo)}${unidade}</th>`).join('')}</tr>`;
   const corpo = graus
     .map((g) => {
       const celulas = series
@@ -317,6 +319,6 @@ function montarTabela(series, unidade) {
 function el(tag, atributos, texto) {
   const node = document.createElementNS(NS, tag);
   for (const [chave, valor] of Object.entries(atributos)) node.setAttribute(chave, String(valor));
-  if (texto !== undefined) node.textContent = texto;
+  if (texto !== undefined) preencherTextoSvg(node, texto);
   return node;
 }

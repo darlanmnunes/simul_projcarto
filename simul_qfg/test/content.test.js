@@ -72,14 +72,14 @@ test('o gabarito dos exercícios confere com o que o simulador calcula', () => {
 });
 
 test('os exercícios de aritmética de Tissot estão corretos', () => {
-  // a = 1,4 e b = 0,8 → p = a·b e sen(ω/2) = (a−b)/(a+b)
+  // a = 1,4 e b = 0,8 → σ = a·b e sen(ϖ/2) = (a−b)/(a+b)
   const a = 1.4;
   const b = 0.8;
-  const omega = (2 * Math.asin((a - b) / (a + b)) * 180) / Math.PI;
-  const exOmega = EXERCICIOS.find((e) => e.id === 'ex-tissot-omega');
-  const exP = EXERCICIOS.find((e) => e.id === 'ex-tissot-p');
-  assert.ok(Math.abs(omega - exOmega.resposta) <= exOmega.tolerancia, `ω = ${omega}`);
-  assert.ok(Math.abs(a * b - exP.resposta) <= exP.tolerancia, `p = ${a * b}`);
+  const varpi = (2 * Math.asin((a - b) / (a + b)) * 180) / Math.PI;
+  const exOmega = EXERCICIOS.find((e) => e.id === 'ex-tissot-varpi');
+  const exP = EXERCICIOS.find((e) => e.id === 'ex-tissot-sigma');
+  assert.ok(Math.abs(varpi - exOmega.resposta) <= exOmega.tolerancia, `ϖ = ${varpi}`);
+  assert.ok(Math.abs(a * b - exP.resposta) <= exP.tolerancia, `σ = ${a * b}`);
   // k₀ = 0,9996 → −400 ppm
   const exPpm = EXERCICIOS.find((e) => e.id === 'ex-utm-ppm');
   assert.ok(Math.abs((0.9996 - 1) * 1e6 - exPpm.resposta) <= exPpm.tolerancia);

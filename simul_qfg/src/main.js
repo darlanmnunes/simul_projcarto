@@ -22,6 +22,8 @@ import { criarPropriedades } from './ui/propertiesView.js';
 import { criarEgregium } from './ui/egregium.js';
 import { criarRoteiro } from './ui/guide.js';
 import { criarExportador } from './ui/exporter.js';
+import { htmlComIndices } from './ui/simbolos.js';
+import { CORRESPONDENCIA } from './content/notacao.js';
 
 const $ = (selector) => document.querySelector(selector);
 
@@ -46,7 +48,7 @@ function montarSeletores() {
     .map(
       ([classe, defs]) =>
         `<optgroup label="${classe}">${defs
-          .map((d) => `<option value="${d.id}">${d.nome} — ${d.propriedade}</option>`)
+          .map((d) => `<option value="${d.id}">${d.nome} - ${d.propriedade}</option>`)
           .join('')}</optgroup>`,
     )
     .join('');
@@ -81,7 +83,7 @@ function montarSeletores() {
   $('#tema').addEventListener('click', alternarTema);
 }
 
-/** Controles específicos da projeção corrente (λ₀, paralelos padrão, k₀…). */
+/** Controles específicos da projeção corrente (λ₀, paralelos-padrão, k₀...). */
 function montarParametros(estado) {
   const alvo = $('#parametros');
   const def = PROJECOES_POR_ID[estado.projecao];
@@ -203,10 +205,10 @@ function sincronizarControles(estado, proj, resultado) {
   $('#lon').value = estado.lon;
   $('#lat-num').value = estado.lat.toFixed(2);
   $('#lon-num').value = estado.lon.toFixed(2);
-  $('#ponto-gms').textContent = `${gms(estado.lat * DEG, true)} · ${gms(estado.lon * DEG, false)}`;
+  $('#ponto-gms').textContent = `${gms(estado.lat * DEG, true)} | ${gms(estado.lon * DEG, false)}`;
 
   const nota = $('#nota-projecao');
-  nota.innerHTML = `<strong>${proj.def.nome}</strong> — ${proj.def.classe.toLowerCase()}, ${proj.def.propriedade}. ${proj.def.nota}`;
+  nota.innerHTML = `<strong>${proj.def.nome}</strong>: ${proj.def.classe.toLowerCase()}, ${proj.def.propriedade}. ${htmlComIndices(proj.def.nota)}`;
 
   const avisoEsferico = $('#aviso-esferico');
   avisoEsferico.hidden = !proj.modoEsferico;
@@ -214,11 +216,11 @@ function sincronizarControles(estado, proj, resultado) {
   const resumo = $('#resumo-rapido');
   if (resultado && resultado.valido) {
     resumo.innerHTML = [
-      ['h', resultado.h.toFixed(5)],
-      ['k', resultado.k.toFixed(5)],
+      ['m<sub>φ</sub>', resultado.mPhi.toFixed(5)],
+      ['m<sub>λ</sub>', resultado.mLambda.toFixed(5)],
       ['θ′', `${(resultado.theta * RAD).toFixed(3)}°`],
-      ['ω', `${(resultado.omega * RAD).toFixed(3)}°`],
-      ['p', resultado.p.toFixed(5)],
+      ['ϖ', `${(resultado.varpi * RAD).toFixed(3)}°`],
+      ['σ', resultado.sigma.toFixed(5)],
     ]
       .map(([rotulo, valor]) => `<span><b>${rotulo}</b>${valor}</span>`)
       .join('');
@@ -227,12 +229,30 @@ function sincronizarControles(estado, proj, resultado) {
   }
 }
 
+/* ----------------------------------------------------------- notação */
+
+function montarNotacao() {
+  const tabela = $('#notacao-tabela');
+  if (!tabela) return;
+  // nomes das saídas do pyproj entre parênteses, em fonte de código
+  const celula = (texto) =>
+    `<td>${htmlComIndices(texto.replace(/\(([a-z_, ]+)\)/, '(<code>$1</code>)'))}</td>`;
+  tabela.innerHTML =
+    '<caption class="so-leitor">Correspondência entre a notação da disciplina, a de Snyder (1987) e PROJ e a da versão anterior do simulador</caption>' +
+    '<thead><tr><th scope="col">Grandeza</th><th scope="col">Na disciplina (e no simulador)</th>' +
+    '<th scope="col">Snyder (1987) e PROJ</th><th scope="col">Versão anterior do simulador</th></tr></thead>' +
+    `<tbody>${CORRESPONDENCIA.map(
+      (l) => `<tr><th scope="row">${l.grandeza}</th>${celula(l.disciplina)}${celula(l.snyderProj)}${celula(l.anterior)}</tr>`,
+    ).join('')}</tbody>`;
+}
+
 /* ------------------------------------------------------------- início */
 
 function iniciar() {
   restaurarTema();
   montarSeletores();
   montarAbas();
+  montarNotacao();
 
   views = {
     mapa: criarMapa($('#mapa-canvas'), {

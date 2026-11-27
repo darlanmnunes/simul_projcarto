@@ -2,19 +2,20 @@
  * Lupa diferencial: o elemento infinitesimal antes e depois da projeção.
  *
  * À esquerda, sobre a superfície de referência, um círculo de raio ρ e o
- * retângulo paramétrico de lados √E·dφ = M·dφ e √G·dλ = N·cos φ·dλ, que se
- * cortam em ângulo reto porque F = 0.
+ * retângulo paramétrico de lados √e·dφ = M·dφ e √g·dλ = N·cos φ·dλ, que se
+ * cortam em ângulo reto porque f = 0.
  *
  * À direita, no plano, as imagens desses mesmos elementos: o círculo vira a
  * indicatriz de Tissot, de semieixos a e b; o retângulo vira um paralelogramo
- * de lados √E′·dφ e √G′·dλ, formando o ângulo θ′ — cujo desvio de 90° é
- * exatamente a assinatura de F′ ≠ 0.
+ * de lados √E·dφ e √G·dλ, formando o ângulo θ′ — cujo desvio de 90° é
+ * exatamente a assinatura de F ≠ 0. Notação: e, f, g na SR; E, F, G na SP.
  *
  * Ambos os painéis usam a MESMA escala de desenho, de modo que a diferença de
  * tamanho entre eles é a própria deformação.
  */
 
 import { RAD } from '../math/ellipsoid.js';
+import { preencherTextoSvg } from './simbolos.js';
 
 const NS = 'http://www.w3.org/2000/svg';
 const LADO = 320;
@@ -46,7 +47,7 @@ export function criarLupa(container) {
       return;
     }
 
-    const { superficie: sup, jacobiano: jac, a, b, theta, h, k } = resultado;
+    const { superficie: sup, jacobiano: jac, a, b, theta, mPhi, mLambda } = resultado;
     const razaoParalelo = (sup.N * Math.cos(resultado.phi)) / sup.M;
 
     // vetores-imagem, na escala do desenho (ver cabeçalho do módulo)
@@ -70,7 +71,7 @@ export function criarLupa(container) {
       el(
         'text',
         { x: LADO + 12, y: LADO + 28, 'text-anchor': 'middle', class: 'lupa-nota' },
-        `escala do desenho ×${f.toFixed(2)} · h = ${h.toFixed(4)} · k = ${k.toFixed(4)} · θ′ = ${(theta * RAD).toFixed(3)}°`,
+        `escala do desenho ×${f.toFixed(2)} | m_φ = ${mPhi.toFixed(4)} | m_λ = ${mLambda.toFixed(4)} | θ′ = ${(theta * RAD).toFixed(3)}°`,
       ),
     );
   }
@@ -93,15 +94,15 @@ function painelSuperficie(x0, f, razaoParalelo, sup) {
   g.append(
     moldura(
       'Na superfície de referência',
-      'F = 0 · meridiano ⟂ paralelo',
-      `M = ${(sup.M / 1000).toFixed(3)} km · N cos φ = ${((sup.N * Math.cos(sup.phi ?? 0)) / 1000 || 0).toFixed(3)} km`,
+      'f = 0: meridiano ⟂ paralelo',
+      `M = ${(sup.M / 1000).toFixed(3)} km | N cos φ = ${((sup.N * Math.cos(sup.phi ?? 0)) / 1000 || 0).toFixed(3)} km`,
     ),
   );
 
   const meia = RAIO * f;
   const meiaLam = RAIO * f * razaoParalelo;
 
-  // retângulo paramétrico: lados √E·dφ (vertical) e √G·dλ (horizontal)
+  // retângulo paramétrico: lados √e·dφ (vertical) e √g·dλ (horizontal)
   g.append(
     el('rect', {
       x: CENTRO - meiaLam,
@@ -127,15 +128,15 @@ function painelSuperficie(x0, f, razaoParalelo, sup) {
     el(
       'text',
       { x: CENTRO, y: CENTRO - meia - 10, class: 'lupa-rotulo', 'text-anchor': 'middle' },
-      '√E·dφ = M·dφ',
+      '√e·dφ = M·dφ',
     ),
   );
-  g.append(rotuloJunto('√G·dλ = N cos φ·dλ', CENTRO + meiaLam, CENTRO, 16));
+  g.append(rotuloJunto('√g·dλ = N cos φ·dλ', CENTRO + meiaLam, CENTRO, 16));
   g.append(
     el(
       'text',
       { x: CENTRO, y: LADO - 16, class: 'lupa-rotulo', 'text-anchor': 'middle' },
-      'tracejado: retângulo paramétrico · azul: círculo unitário',
+      'tracejado: retângulo paramétrico | azul: círculo unitário',
     ),
   );
   return g;
@@ -146,8 +147,8 @@ function painelPlano(x0, f, vetores, r) {
   g.append(
     moldura(
       'No plano de projeção',
-      `θ′ = ${(r.theta * RAD).toFixed(3)}° · ω = ${(r.omega * RAD).toFixed(3)}°`,
-      `a = ${r.a.toFixed(4)} · b = ${r.b.toFixed(4)} · p = a·b = ${r.p.toFixed(4)}`,
+      `θ′ = ${(r.theta * RAD).toFixed(3)}° | ϖ = ${(r.varpi * RAD).toFixed(3)}°`,
+      `a = ${r.a.toFixed(4)} | b = ${r.b.toFixed(4)} | σ = a·b = ${r.sigma.toFixed(4)}`,
     ),
   );
 
@@ -209,8 +210,8 @@ function painelPlano(x0, f, vetores, r) {
     }),
   );
 
-  g.append(rotuloJunto('√E′·dφ', CENTRO + u.x, CENTRO + u.y, -8));
-  g.append(rotuloJunto('√G′·dλ', CENTRO + v.x, CENTRO + v.y, 14));
+  g.append(rotuloJunto('√E·dφ', CENTRO + u.x, CENTRO + u.y, -8));
+  g.append(rotuloJunto('√G·dλ', CENTRO + v.x, CENTRO + v.y, 14));
   // as letras ficam SOBRE os semieixos, a meio caminho: nas pontas elas
   // colidiriam com as setas das imagens do meridiano e do paralelo
   g.append(rotuloNaPonta('a', r.a * RAIO * f * 0.55, ang, 'lupa-rotulo-a'));
@@ -219,7 +220,7 @@ function painelPlano(x0, f, vetores, r) {
     el(
       'text',
       { x: CENTRO, y: LADO - 16, class: 'lupa-rotulo', 'text-anchor': 'middle' },
-      'tracejado: imagem do retângulo · vermelho: indicatriz de Tissot',
+      'tracejado: imagem do retângulo | vermelho: indicatriz de Tissot',
     ),
   );
   return g;
@@ -304,30 +305,30 @@ function el(tag, atributos, texto) {
   for (const [chave, valor] of Object.entries(atributos)) {
     node.setAttribute(chave, String(valor));
   }
-  if (texto !== undefined) node.textContent = texto;
+  if (texto !== undefined) preencherTextoSvg(node, texto);
   return node;
 }
 
 /** Converte as classes em atributos de estilo, para o SVG exportado ser autônomo. */
 function aplicarEstilosInline(raiz) {
   const estilos = {
-    'lupa-moldura': 'fill:#fcfcfb;stroke:#d6d3cb',
-    'lupa-parametrico': 'fill:none;stroke:#7b7972;stroke-dasharray:4 3',
+    'lupa-moldura': 'fill:#ffffff;stroke:#dfe4ee',
+    'lupa-parametrico': 'fill:none;stroke:#56607a;stroke-dasharray:4 3',
     'lupa-circulo': 'fill:rgba(42,120,214,.14);stroke:#2a78d6;stroke-width:1.5',
     'lupa-elipse': 'fill:rgba(227,73,72,.16);stroke:#e34948;stroke-width:1.5',
-    'lupa-eixo': 'stroke:#52514e;stroke-width:1.5',
-    'lupa-eixo-ponta': 'fill:#52514e',
+    'lupa-eixo': 'stroke:#3d4864;stroke-width:1.5',
+    'lupa-eixo-ponta': 'fill:#3d4864',
     'lupa-semieixo-a': 'stroke:#e34948;stroke-width:2',
     'lupa-semieixo-b': 'stroke:#eb6834;stroke-width:2',
     'lupa-arco': 'fill:none;stroke:#1baf7a;stroke-width:2',
-    'lupa-angulo-reto': 'fill:none;stroke:#7b7972',
-    'lupa-titulo': 'font:600 15px Georgia,serif;fill:#0b0b0b',
-    'lupa-subtitulo': 'font:12px system-ui,sans-serif;fill:#52514e',
-    'lupa-rotulo': 'font:11px system-ui,sans-serif;fill:#52514e',
-    'lupa-rotulo-a': 'font:600 11px system-ui,sans-serif;fill:#e34948',
-    'lupa-rotulo-b': 'font:600 11px system-ui,sans-serif;fill:#eb6834',
-    'lupa-nota': 'font:12px system-ui,sans-serif;fill:#52514e',
-    'lupa-aviso': 'font:14px system-ui,sans-serif;fill:#52514e',
+    'lupa-angulo-reto': 'fill:none;stroke:#56607a',
+    'lupa-titulo': 'font:700 15px Arimo,Arial,sans-serif;fill:#1f3864',
+    'lupa-subtitulo': 'font:12px Arimo,Arial,sans-serif;fill:#3d4864',
+    'lupa-rotulo': 'font:11px Arimo,Arial,sans-serif;fill:#3d4864',
+    'lupa-rotulo-a': 'font:600 11px Arimo,Arial,sans-serif;fill:#e34948',
+    'lupa-rotulo-b': 'font:600 11px Arimo,Arial,sans-serif;fill:#eb6834',
+    'lupa-nota': 'font:12px Arimo,Arial,sans-serif;fill:#3d4864',
+    'lupa-aviso': 'font:14px Arimo,Arial,sans-serif;fill:#3d4864',
   };
   for (const [classe, estilo] of Object.entries(estilos)) {
     for (const node of raiz.querySelectorAll(`.${classe}`)) node.setAttribute('style', estilo);

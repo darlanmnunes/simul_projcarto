@@ -1,0 +1,19 @@
+Conteúdo didático: Creative Commons Atribuição-NãoComercial 4.0 Internacional (CC BY-NC 4.0)
+
+Copyright (c) 2026 Darlan Miranda Nunes
+
+Estão sob esta licença os textos didáticos dos simuladores: os passos dos roteiros
+guiados e os enunciados, dicas e explicações dos exercícios (pastas src/content/), os
+textos explicativos das páginas, a tabela de correspondência de notação e os arquivos
+README.
+
+Você pode copiar, redistribuir, adaptar e transformar este material, desde que:
+- atribua o crédito ao autor, indique a fonte (com o DOI do repositório) e informe
+  se houve alterações;
+- não o use para fins comerciais.
+
+Texto completo da licença: https://creativecommons.org/licenses/by-nc/4.0/legalcode.pt
+Resumo: https://creativecommons.org/licenses/by-nc/4.0/deed.pt_BR
+
+O código-fonte (HTML, CSS, JavaScript, testes, scripts e workflows) está sob a licença
+MIT (arquivo LICENSE). Dados de terceiros seguem as licenças das fontes (arquivo NOTICE).

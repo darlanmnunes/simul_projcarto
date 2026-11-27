@@ -8,7 +8,7 @@ import {
   curvaturaGaussiana,
   grandeNormal,
   latitudeIsometrica,
-  qAutalico,
+  funcaoAutalica,
   raioMeridiano,
 } from '../src/math/ellipsoid.js';
 
@@ -19,8 +19,8 @@ test('identidades exatas dos raios de curvatura', () => {
   for (const id of Object.keys(SUPERFICIES)) {
     const s = criarSuperficie(id);
     perto(grandeNormal(s, 0), s.a, 1e-9, `N(0) = a em ${id}`);
-    perto(raioMeridiano(s, 0), s.a * (1 - s.e2), 1e-9, `M(0) = a(1−e²) em ${id}`);
-    const c = s.a / Math.sqrt(1 - s.e2);
+    perto(raioMeridiano(s, 0), s.a * (1 - s.eps2), 1e-9, `M(0) = a(1−ε²) em ${id}`);
+    const c = s.a / Math.sqrt(1 - s.eps2);
     perto(raioMeridiano(s, Math.PI / 2), c, 1e-6, `M(90°) = c em ${id}`);
     perto(grandeNormal(s, Math.PI / 2), c, 1e-6, `N(90°) = c em ${id}`);
     // fora dos polos e do equador, M < N sempre
@@ -59,7 +59,7 @@ test('arco de meridiano concorda com a integral de M dφ', () => {
   perto(((h / 3) * soma), arcoMeridiano(s, alvo), 1e-3, 'série vs integração numérica');
 });
 
-test('latitude isométrica e q autálico degeneram no caso esférico', () => {
+test('latitude isométrica q e função autálica Q degeneram no caso esférico', () => {
   const s = criarSuperficie('ESFERA');
   for (const g of [-60, -15, 0, 40, 75]) {
     const phi = g * DEG;
@@ -67,19 +67,19 @@ test('latitude isométrica e q autálico degeneram no caso esférico', () => {
       latitudeIsometrica(s, phi),
       Math.log(Math.tan(Math.PI / 4 + phi / 2)),
       1e-12,
-      'ψ esférico',
+      'q esférico',
     );
-    perto(qAutalico(s, phi), 2 * Math.sin(phi), 1e-12, 'q → 2 sen φ');
+    perto(funcaoAutalica(s, phi), 2 * Math.sin(phi), 1e-12, 'Q → 2 sen φ');
   }
 });
 
-test('q autálico do elipsoide é próximo do esférico e define o raio autálico', () => {
+test('função autálica Q do elipsoide é próxima da esférica e define o raio autálico', () => {
   const s = criarSuperficie('GRS80');
-  // R_q = a√(q_p/2) deve reproduzir o raio autálico tabelado do GRS80
-  const Rq = s.a * Math.sqrt(qAutalico(s, Math.PI / 2) / 2);
-  perto(Rq, 6371007.181, 1e-3, 'raio autálico do GRS80');
+  // R_A = a√(Q_p/2) deve reproduzir o raio autálico tabelado do GRS80
+  const RA = s.a * Math.sqrt(funcaoAutalica(s, Math.PI / 2) / 2);
+  perto(RA, 6371007.181, 1e-3, 'raio autálico do GRS80');
   for (const g of [10, 45, 80]) {
     const phi = g * DEG;
-    perto(qAutalico(s, phi), 2 * Math.sin(phi), 1e-2, 'q ≈ 2 sen φ no GRS80');
+    perto(funcaoAutalica(s, phi), 2 * Math.sin(phi), 1e-2, 'Q ≈ 2 sen φ no GRS80');
   }
 });

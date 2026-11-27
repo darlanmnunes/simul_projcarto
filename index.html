@@ -1,94 +1,209 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Simuladores de Projeções Cartográficas</title>
-<meta name="description" content="Simuladores didáticos e interativos de projeções cartográficas para o ensino de Engenharia de Agrimensura e Cartográfica.">
-<link rel="stylesheet" href="assets/css/site.css">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><text y='26' font-size='26'>🗺️</text></svg>">
+<title>Projeções Cartográficas em interação</title>
+<meta name="description" content="Simuladores web de apoio às aulas teóricas e práticas da disciplina EAM 431 - Projeções Cartográficas (UFV).">
+<link rel="icon" href="assets/identidade/eam_selo.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Arimo:ital,wght@0,400;0,700;1,700&display=swap">
 <style>
-  .capa { padding-block: clamp(3rem, 8vw, 5.5rem) 2rem; }
-  .capa h1 { font-size: clamp(2rem, 5vw, 3rem); margin-bottom: 0.5rem; }
-  .capa .linha-fina { font-size: 1.05rem; color: var(--ink-2); max-width: 62ch; margin: 0; }
-  .vitrine { display: grid; gap: 1.25rem; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); padding-bottom: 1rem; }
-  .cartao {
-    display: flex; flex-direction: column; gap: 0.5rem;
-    background: var(--surface-1); border: 1px solid var(--borda);
-    border-radius: var(--raio); padding: 1.5rem; text-decoration: none; color: inherit;
-    transition: border-color .15s ease, transform .15s ease;
+  :root { --ground:#FFFFFF; --main:#1F3864; --second:#0432FF; --accent:#E8711A; --grid:#9A9A9A;
+          --ufv-red:#8C1A1D; --ufv-gold:#C9A227; --band:#E9EAEC; --panel:#F3F5F9; --line:#DFE4EE; --muted:#56607A; }
+  * { box-sizing:border-box; }
+  html { scroll-behavior:smooth; scroll-padding-top:24px; }
+  body { margin:0; background:var(--ground); color:var(--main); font-family:Arimo, Arial, sans-serif; line-height:1.45; }
+  .wrap { max-width:1200px; margin:0 auto; padding:0 24px; }
+
+  /* Faixa superior, como no cabeçalho dos slides, dos notebooks e da galeria de vídeos */
+  .topo { border-bottom:1px solid var(--line); }
+  .topo .wrap { display:flex; align-items:center; gap:24px; padding-top:14px; padding-bottom:14px; }
+  .topo img { display:block; height:56px; width:auto; }
+  .logos { display:flex; align-items:center; gap:10px; flex:none; }
+  .faixa { flex:1; background:var(--band); padding:10px 16px; text-align:center; line-height:1.35; }
+  .faixa b { display:block; font-size:16px; letter-spacing:.05em; text-transform:uppercase; color:var(--ufv-red); }
+  .faixa span { display:block; margin-top:2px; font-size:15px; color:var(--main); }
+
+  header.hero { padding-top:40px; padding-bottom:18px; }
+  h1 { margin:0; font-size:clamp(30px, 5vw, 44px); line-height:1.1; letter-spacing:-.01em; }
+  .lead { margin:14px 0 0; max-width:780px; font-size:18px; }
+  .who { margin:10px 0 0; font-size:15px; color:var(--muted); }
+  .chips { display:flex; flex-wrap:wrap; gap:10px; margin:16px 0 0; }
+  .chips a { display:inline-flex; align-items:stretch; border-radius:6px; overflow:hidden; text-decoration:none; font-size:14px; line-height:1; border:1px solid var(--line); }
+  .chips a span { padding:7px 10px; }
+  .chips a span:first-child { background:var(--main); color:#fff; font-weight:700; letter-spacing:.03em; }
+  .chips a span:last-child { background:var(--panel); color:var(--main); }
+  .chips a:hover, .chips a:focus-visible { border-color:var(--accent); outline:none; }
+
+  section.grupo { margin-top:34px; }
+  .grupo h2 { margin:0; font-size:26px; line-height:1.2; }
+  .grupo h2 small { display:flex; gap:10px; align-items:baseline; font-size:14px; font-weight:700; letter-spacing:.06em; text-transform:uppercase; color:var(--accent); margin-bottom:4px; }
+  .grupo h2 small em { font-style:normal; font-weight:400; letter-spacing:.02em; text-transform:none; color:var(--muted); }
+  .sub { display:inline-block; margin:8px 0 20px; padding:6px 14px; background:var(--panel); color:var(--second); font-style:italic; font-weight:700; font-size:16px; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(320px, 1fr)); gap:22px; }
+  .card { display:flex; flex-direction:column; border:1px solid var(--line); border-radius:10px; overflow:hidden; background:var(--ground); transition:border-color .15s, box-shadow .15s; }
+  .card:hover, .card:focus-within { border-color:var(--accent); box-shadow:0 6px 20px rgba(31,56,100,.12); }
+  .card.planejado { border-style:dashed; background:var(--panel); }
+  .card.planejado:hover { border-color:var(--line); box-shadow:none; }
+  .thumb { display:block; aspect-ratio:16 / 9; background:#fff; border-bottom:1px solid var(--line); }
+  .thumb img { display:block; width:100%; height:100%; object-fit:contain; }
+  .info { display:flex; flex-direction:column; flex:1; padding:14px 16px 16px; }
+  .meta { display:flex; flex-wrap:wrap; gap:6px; margin:0 0 8px; }
+  .meta span { padding:2px 9px; border-radius:999px; background:var(--panel); font-size:12.5px; color:var(--muted); line-height:1.5; }
+  .meta span:first-child { background:var(--accent); color:#fff; font-weight:700; }
+  .planejado .meta span:first-child { background:var(--muted); }
+  .info h3 { margin:0 0 6px; font-size:18px; line-height:1.25; }
+  .info h3 a { color:inherit; text-decoration:none; }
+  .info h3 a:hover, .info h3 a:focus-visible { color:var(--second); text-decoration:underline; outline:none; }
+  .info p.desc { margin:0; font-size:15px; color:#3D4864; }
+  .acoes { display:flex; flex-wrap:wrap; gap:6px; margin-top:auto; padding-top:14px; }
+  .acoes a { font-size:13.5px; font-weight:700; text-decoration:none; padding:6px 10px; white-space:nowrap; border-radius:6px; border:1px solid var(--line); color:var(--main); background:var(--ground); }
+  .acoes a:first-child { background:var(--main); border-color:var(--main); color:#fff; }
+  .acoes a:hover, .acoes a:focus-visible { border-color:var(--accent); outline:none; }
+  .acoes a:first-child:hover, .acoes a:first-child:focus-visible { background:var(--second); border-color:var(--second); }
+
+  .how { margin:48px 0 0; padding:22px 26px; background:var(--panel); border-left:6px solid var(--main); }
+  .how + .how { margin-top:18px; border-left-color:var(--ufv-red); }
+  .how h2 { margin:0 0 6px; font-size:22px; color:var(--second); }
+  .how ul, .how ol { margin:8px 0 0; padding-left:20px; }
+  .how li { margin:6px 0; }
+  .how p { margin:10px 0 0; font-size:15px; color:var(--muted); }
+  .how blockquote { margin:10px 0 0; padding:0; font-size:15px; }
+  .how code { font-size:14px; }
+  footer { margin-top:40px; border-top:1px solid var(--line); }
+  footer .wrap { padding-top:20px; padding-bottom:36px; font-size:14px; color:var(--muted); }
+  footer p { margin:4px 0; }
+  footer a, .how a { color:var(--second); }
+
+  @media (max-width:640px) {
+    .topo .wrap { flex-wrap:wrap; justify-content:space-between; gap:12px; }
+    .topo img { height:42px; }
+    .faixa { order:3; flex-basis:100%; }
+    .faixa b { font-size:14px; }
+    header.hero { padding-top:26px; }
+    .grid { grid-template-columns:1fr; }
   }
-  .cartao:hover { border-color: var(--acento); transform: translateY(-2px); }
-  .cartao h2 { font-size: 1.35rem; margin: 0; }
-  .cartao p { margin: 0; color: var(--ink-2); font-size: 0.95rem; }
-  .cartao .etiquetas { display: flex; flex-wrap: wrap; gap: 0.35rem; margin-top: auto; padding-top: 0.75rem; }
-  .etiqueta {
-    font-size: 0.72rem; letter-spacing: 0.02em; padding: 0.15rem 0.5rem;
-    border-radius: 999px; background: var(--surface-3); color: var(--ink-2);
-  }
-  .cartao-vazio { border-style: dashed; color: var(--ink-3); }
-  .cartao-vazio h2 { color: var(--ink-3); }
-  .sobre { padding-block: 2rem; max-width: 72ch; }
-  .sobre h2 { font-size: 1.25rem; }
-  .sobre p { color: var(--ink-2); }
 </style>
 </head>
 <body>
-<a class="pular-para-conteudo" href="#simuladores">Pular para os simuladores</a>
+<div class="topo">
+  <div class="wrap">
+    <img src="assets/identidade/ufv.png" alt="Universidade Federal de Viçosa" width="110" height="56">
+    <div class="faixa"><b>EAM 431 - Projeções Cartográficas</b><span>Prof. Dr. Darlan Miranda Nunes</span></div>
+    <div class="logos">
+      <img src="assets/identidade/eam_selo.png" alt="Selo da Engenharia de Agrimensura e Cartográfica" width="57" height="56">
+      <img src="assets/identidade/eam_nome.png" alt="EAM, Engenharia de Agrimensura e Cartográfica" width="85" height="56">
+    </div>
+  </div>
+</div>
 
-<header class="capa limite">
-  <h1>Simuladores de Projeções Cartográficas</h1>
-  <p class="linha-fina">
-    Material didático e interativo escrito para a disciplina de Projeções Cartográficas do curso
-    de Engenharia de Agrimensura e Cartográfica. Páginas estáticas, sem instalação e sem
-    dependências — abrem no navegador e funcionam offline.
+<header class="hero wrap">
+  <h1>Projeções Cartográficas em interação</h1>
+  <p class="lead">Simuladores web que acompanham as aulas teóricas e práticas. Cada simulador refaz no navegador os cálculos da aula, com a notação da disciplina, e deixa o aluno mudar a projeção, a superfície de referência e o ponto para ver a deformação acontecer. Nada precisa ser instalado.</p>
+  <p class="who">Universidade Federal de Viçosa | Setor de Engenharia de Agrimensura e Cartográfica | Viçosa, MG, 2026.</p>
+  <p class="chips">
+    <a href="https://github.com/darlanmnunes/simul_projcarto"><span>GitHub</span><span>darlanmnunes/simul_projcarto</span></a>
+    <a href="https://darlanmnunes.github.io/map-projections-notebooks/"><span>Notebooks</span><span>Projeções Cartográficas em código</span></a>
+    <a href="https://darlanmnunes.github.io/map-projections-repo/"><span>Vídeos</span><span>Projeções Cartográficas em movimento</span></a>
   </p>
 </header>
 
-<main id="simuladores" class="limite">
-  <div class="vitrine">
-    <a class="cartao" href="simul_qfg/">
-      <h2>As três quantidades fundamentais de Gauss</h2>
-      <p>
-        E, F e G governam toda a métrica de uma superfície. Comparadas entre o elipsoide e o plano
-        da carta, produzem os fatores de escala h e k, o ângulo θ′, a indicatriz de Tissot, a
-        deformação angular ω e a deformação areal p — e explicam por que projetar sem deformar é
-        impossível.
-      </p>
-      <div class="etiquetas">
-        <span class="etiqueta">13 projeções</span>
-        <span class="etiqueta">GRS80 · WGS84 · esfera</span>
-        <span class="etiqueta">Tissot</span>
-        <span class="etiqueta">roteiro guiado</span>
-      </div>
-    </a>
+<main class="wrap">
+  <div id="grupos"></div>
 
-    <div class="cartao cartao-vazio">
-      <h2>Próximos módulos</h2>
-      <p>
-        O repositório é um monorepo: cada simulador vive em sua própria subpasta e reaproveita o
-        núcleo matemático já existente em <code>simul_qfg/src/math/</code>. Um módulo aplicado ao
-        sistema UTM — redução de distâncias ao elipsoide e ao plano, erro em ppm e convergência
-        meridiana — é o candidato natural ao segundo lugar.
-      </p>
-    </div>
-  </div>
+  <section class="how">
+    <h2>Como este simulador é feito</h2>
+    <ul>
+      <li><strong>Notação da disciplina:</strong> e, f, g na superfície de referência e E, F, G no plano; m<sub>φ</sub>, m<sub>λ</sub>, σ e ϖ para os fatores de escala, o fator de área e a deformação angular. Cada simulador traz a tabela de correspondência com Snyder (1987) e com as saídas do PROJ.</li>
+      <li><strong>Fórmulas da aula, sem caixa-preta:</strong> o que está publicado é o próprio código-fonte, em HTML, CSS e JavaScript, sem etapa de compilação e sem bibliotecas. As fórmulas estão comentadas e podem ser lidas e alteradas.</li>
+      <li><strong>Núcleo conferido:</strong> as identidades analíticas conhecidas (por exemplo, m<sub>φ</sub> = m<sub>λ</sub> = sec φ na Mercator esférica e σ = 1 nas equivalentes) são verificadas por testes automáticos a cada atualização.</li>
+      <li><strong>Configuração compartilhável:</strong> projeção, superfície, ponto e aba ficam no endereço da página; um link copiado abre exatamente a mesma cena.</li>
+    </ul>
+  </section>
 
-  <section class="sobre">
-    <h2>Como isto funciona</h2>
-    <p>
-      Não há etapa de compilação: o que está publicado é o próprio código-fonte, em HTML, CSS e
-      JavaScript com módulos ES. Qualquer aluno pode abrir o código, ler as fórmulas comentadas e
-      alterá-las. O núcleo matemático é coberto por testes automatizados executados a cada envio.
-    </p>
-    <p>
-      <a href="https://github.com/darlanmnunes/simul_projcarto">Repositório no GitHub</a>
-    </p>
+  <section class="how" id="como-citar">
+    <h2>Como citar</h2>
+    <blockquote>Nunes, D. M. (2026). <i>Projeções Cartográficas em interação: simuladores web de apoio às aulas teóricas e práticas da disciplina EAM 431 - Projeções Cartográficas (UFV)</i> (versão 1.0.0) [Software]. Zenodo.</blockquote>
+    <p>O GitHub também gera a citação a partir do arquivo <a href="https://github.com/darlanmnunes/simul_projcarto/blob/main/CITATION.cff"><code>CITATION.cff</code></a> (botão "Cite this repository").</p>
   </section>
 </main>
 
-<footer class="rodape-monorepo limite">
-  <p>Licença MIT · contornos costeiros do Natural Earth (domínio público).</p>
+<footer>
+  <div class="wrap">
+    <p>Contornos costeiros: Natural Earth 1:110m (domínio público).</p>
+    <p>Código no <a href="https://github.com/darlanmnunes/simul_projcarto">repositório do GitHub</a>; licenças e forma de citar no README. Código sob a licença MIT; textos dos roteiros e exercícios sob CC BY-NC 4.0.</p>
+    <p>Prof. Dr. Darlan Miranda Nunes (<a href="https://orcid.org/0000-0001-5566-7919">ORCID 0000-0001-5566-7919</a>) | Setor de Engenharia de Agrimensura e Cartográfica | Departamento de Engenharia Civil | Universidade Federal de Viçosa</p>
+  </div>
 </footer>
+
+<script>
+// Simuladores da página. Um simulador novo entra aqui: id (= pasta), miniatura, etiquetas, título e resumo.
+// Os planejados ficam com `planejado: true` e sem link até serem publicados.
+const REPO = 'darlanmnunes/simul_projcarto';
+const GRUPOS = [
+  { id: 'simuladores', rotulo: 'Simuladores', titulo: 'Simuladores publicados',
+    sub: 'Abrem no navegador, no computador ou no celular, sem instalar nada',
+    itens: [
+      { id: 'simul_qfg', tags: ['QFG', '13 projeções', 'Roteiro em 10 passos', 'Exercícios'],
+        titulo: 'As três quantidades fundamentais de Gauss',
+        desc: 'e, f, g no elipsoide e E, F, G no plano: fatores de escala m_φ e m_λ, ângulo θ′, indicatriz de Tissot, fator de área σ e deformação angular ϖ. Mostra por que projetar sem deformar é impossível.' },
+    ] },
+  { id: 'preparacao', rotulo: 'Em preparação', titulo: 'Próximos simuladores',
+    sub: 'Planejados para as próximas versões',
+    itens: [
+      { id: 'simul_distorcoes', planejado: true, tags: ['Em preparação', 'Teoria das distorções'],
+        titulo: 'Coeficientes de deformação',
+        desc: 'Deformação linear, angular e de área, matriz de transformação e jacobiano nas superfícies de referência e de projeção.' },
+      { id: 'simul_utm', planejado: true, tags: ['Em preparação', 'Sistema UTM'],
+        titulo: 'Problemas direto e inverso no UTM',
+        desc: 'Coordenadas UTM com os parâmetros de cálculo, a geodésica e os fatores que ligam o terreno ao plano de projeção.' },
+    ] },
+];
+
+// m_φ → m<sub>φ</sub>, como na interface dos simuladores
+const indices = (t) => t.replace(/(?<![A-Za-zα-ω])([A-Za-zα-ω])_(\S)/g, '$1<sub>$2</sub>');
+
+const box = document.getElementById('grupos');
+for (const g of GRUPOS) {
+  const sec = document.createElement('section');
+  sec.className = 'grupo'; sec.id = g.id;
+  sec.innerHTML = '<h2><small></small></h2><p class="sub"></p><div class="grid"></div>';
+  const small = sec.querySelector('small');
+  small.append(g.rotulo);
+  const n = document.createElement('em');
+  n.textContent = g.itens.length + (g.itens.length > 1 ? ' simuladores' : ' simulador');
+  small.append(n);
+  sec.querySelector('h2').append(g.titulo);
+  sec.querySelector('.sub').textContent = g.sub;
+  const grid = sec.querySelector('.grid');
+  for (const d of g.itens) {
+    const card = document.createElement('article');
+    card.className = 'card' + (d.planejado ? ' planejado' : ''); card.id = d.id;
+    const pagina = d.id + '/';
+    card.innerHTML =
+      (d.planejado ? '' : '<a class="thumb" tabindex="-1" aria-hidden="true"><img loading="lazy" alt=""></a>') +
+      '<div class="info"><p class="meta"></p><h3></h3><p class="desc"></p>' +
+      (d.planejado ? '' : '<div class="acoes"><a>Abrir o simulador</a><a>Documentação</a><a>Código</a></div>') + '</div>';
+    for (const txt of d.tags) {
+      const tag = document.createElement('span'); tag.textContent = txt; card.querySelector('.meta').append(tag);
+    }
+    card.querySelector('.desc').innerHTML = indices(d.desc);
+    const h3 = card.querySelector('h3');
+    if (d.planejado) {
+      h3.textContent = d.titulo;
+    } else {
+      card.querySelector('.thumb').href = pagina;
+      card.querySelector('.thumb img').src = 'assets/miniaturas/' + d.id + '.webp';
+      const a = document.createElement('a'); a.href = pagina; a.textContent = d.titulo; h3.append(a);
+      const [a1, a2, a3] = card.querySelectorAll('.acoes a');
+      a1.href = pagina;
+      a2.href = 'https://github.com/' + REPO + '/tree/main/' + d.id + '#readme';
+      a3.href = 'https://github.com/' + REPO + '/tree/main/' + d.id + '/src';
+    }
+    grid.append(card);
+  }
+  box.append(sec);
+}
+</script>
 </body>
 </html>

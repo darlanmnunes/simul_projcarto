@@ -226,3 +226,6 @@ npm-debug.log*
 .DS_Store
 .vscode/
 .idea/
+
+# capturas da conferência no navegador
+.playwright-mcp/

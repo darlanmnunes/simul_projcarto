@@ -10,7 +10,7 @@ export function num(valor, casas = 6) {
   });
 }
 
-/** Notação compacta para valores de ordem de grandeza muito variada (E, F, G). */
+/** Notação compacta para valores de ordem de grandeza muito variada (e, f, g). */
 export function cientifico(valor, casas = 6) {
   if (!Number.isFinite(valor)) return '—';
   if (valor === 0) return '0';

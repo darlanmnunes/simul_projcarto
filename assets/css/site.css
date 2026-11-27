@@ -1,27 +1,45 @@
 /* ==========================================================================
-   Tokens e base compartilhados pelos simuladores do monorepo.
+   Tokens e base compartilhados pelos simuladores do repositório.
+   Identidade visual da disciplina EAM 431 (a mesma dos notebooks e dos vídeos):
+   fonte Arimo, azul #1F3864, vermelho e dourado da UFV.
    Tema claro por padrão; escuro por preferência do sistema ou por [data-theme].
+   As paletas de DADOS (séries, divergente, sequencial, semáforo) são as
+   originais, validadas para daltonismo: não trocar pelas cores da marca.
    ========================================================================== */
 
 :root {
   color-scheme: light;
 
+  /* cores da disciplina (iguais às da página dos notebooks e da galeria de vídeos) */
+  --main: #1f3864;
+  --second: #0432ff;
+  --accent: #e8711a;
+  --ufv-red: #8c1a1d;
+  --ufv-gold: #c9a227;
+  --band: #e9eaec;
+  --panel: #f3f5f9;
+  --line: #dfe4ee;
+  --muted: #56607a;
+
   /* superfícies */
-  --surface-0: #f5f4f1;
-  --surface-1: #fcfcfb;
-  --surface-2: #efeeea;
-  --surface-3: #e4e2dc;
-  --borda: #d6d3cb;
-  --borda-forte: #b9b5aa;
+  --surface-0: #f3f5f9;
+  --surface-1: #ffffff;
+  --surface-2: #eef1f6;
+  --surface-3: #e2e7ef;
+  --borda: #dfe4ee;
+  --borda-forte: #b8c1d4;
 
   /* tinta */
-  --ink-1: #0b0b0b;
-  --ink-2: #52514e;
-  --ink-3: #7b7972;
+  --ink-1: #1f3864;
+  --ink-2: #3d4864;
+  --ink-3: #56607a;
 
-  /* acento e séries (paleta validada para daltonismo — ver README) */
-  --acento: #2a78d6;
-  --acento-suave: #cde2fb;
+  /* interface: botões e controles no azul da disciplina, links no azul secundário */
+  --acento: #1f3864;
+  --acento-suave: #dfe6f3;
+  --link: #0432ff;
+
+  /* séries de dados (paleta validada para daltonismo, ver README) */
   --serie-1: #2a78d6;
   --serie-2: #eb6834;
   --serie-3: #1baf7a;
@@ -31,7 +49,7 @@
   --div-neutro: #f0efec;
   --div-quente: #e34948;
 
-  /* sequencial para ω */
+  /* sequencial para ϖ (deformação angular) */
   --seq-100: #cde2fb;
   --seq-250: #86b6ef;
   --seq-400: #3987e5;
@@ -48,25 +66,30 @@
   --raio-p: 6px;
   --sombra: 0 1px 2px rgb(0 0 0 / 6%), 0 6px 20px -12px rgb(0 0 0 / 22%);
 
-  --fonte-titulo: ui-serif, Georgia, 'Times New Roman', serif;
-  --fonte: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --fonte-titulo: Arimo, Arial, sans-serif;
+  --fonte: Arimo, Arial, sans-serif;
   --fonte-mono: ui-monospace, 'SF Mono', 'Cascadia Mono', Menlo, Consolas, monospace;
 }
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme='light']) {
     color-scheme: dark;
-    --surface-0: #131312;
-    --surface-1: #1a1a19;
-    --surface-2: #242422;
-    --surface-3: #2f2f2c;
-    --borda: #3a3a36;
-    --borda-forte: #55554f;
-    --ink-1: #ffffff;
-    --ink-2: #c3c2b7;
-    --ink-3: #949289;
-    --acento: #3987e5;
-    --acento-suave: #16305a;
+    --surface-0: #10151f;
+    --surface-1: #161d2a;
+    --surface-2: #1e2737;
+    --surface-3: #283246;
+    --borda: #2f3a50;
+    --borda-forte: #4a5872;
+    --ink-1: #f2f5fb;
+    --ink-2: #c3cad8;
+    --ink-3: #939db2;
+    --acento: #6f95e0;
+    --acento-suave: #1d2f55;
+    --link: #8fa8ff;
+    --band: #1e2737;
+    --line: #2f3a50;
+    --muted: #939db2;
+    --ufv-red: #e0898b;
     --serie-1: #3987e5;
     --serie-2: #d95926;
     --serie-3: #199e70;
@@ -88,17 +111,22 @@
 
 :root[data-theme='dark'] {
   color-scheme: dark;
-  --surface-0: #131312;
-  --surface-1: #1a1a19;
-  --surface-2: #242422;
-  --surface-3: #2f2f2c;
-  --borda: #3a3a36;
-  --borda-forte: #55554f;
-  --ink-1: #ffffff;
-  --ink-2: #c3c2b7;
-  --ink-3: #949289;
-  --acento: #3987e5;
-  --acento-suave: #16305a;
+  --surface-0: #10151f;
+  --surface-1: #161d2a;
+  --surface-2: #1e2737;
+  --surface-3: #283246;
+  --borda: #2f3a50;
+  --borda-forte: #4a5872;
+  --ink-1: #f2f5fb;
+  --ink-2: #c3cad8;
+  --ink-3: #939db2;
+  --acento: #6f95e0;
+  --acento-suave: #1d2f55;
+  --link: #8fa8ff;
+  --band: #1e2737;
+  --line: #2f3a50;
+  --muted: #939db2;
+  --ufv-red: #e0898b;
   --serie-1: #3987e5;
   --serie-2: #d95926;
   --serie-3: #199e70;
@@ -138,14 +166,14 @@ h2,
 h3,
 h4 {
   font-family: var(--fonte-titulo);
-  font-weight: 600;
+  font-weight: 700;
   line-height: 1.25;
   margin: 0 0 0.5em;
   letter-spacing: -0.01em;
 }
 
 a {
-  color: var(--acento);
+  color: var(--link);
   text-underline-offset: 2px;
 }
 
@@ -175,6 +203,85 @@ a:focus-visible,
   padding-block: 2rem 3rem;
   color: var(--ink-2);
   font-size: 0.875rem;
+}
+
+/* ------------------------------------------------------------------------
+   Faixa superior da disciplina, igual à dos notebooks e da galeria de vídeos:
+   logo da UFV, faixa cinza com o nome da disciplina e o professor, selo e
+   nome da EAM.
+   ------------------------------------------------------------------------ */
+.topo {
+  background: var(--surface-1);
+  border-bottom: 1px solid var(--line);
+}
+.topo-limite {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  max-width: 1400px;
+  margin-inline: auto;
+  padding: 14px clamp(1rem, 3vw, 2rem);
+}
+.topo img {
+  display: block;
+  height: 56px;
+  width: auto;
+}
+.topo-logos {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: none;
+}
+.topo-faixa {
+  flex: 1;
+  background: var(--band);
+  padding: 10px 16px;
+  text-align: center;
+  line-height: 1.35;
+}
+.topo-faixa b {
+  display: block;
+  font-size: 16px;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--ufv-red);
+}
+.topo-faixa span {
+  display: block;
+  margin-top: 2px;
+  font-size: 15px;
+  color: var(--ink-1);
+}
+/* no tema escuro os logos (desenhados para fundo branco) ficam sobre uma placa clara */
+:root[data-theme='dark'] .topo img {
+  background: #fff;
+  border-radius: 6px;
+  padding: 3px;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) .topo img {
+    background: #fff;
+    border-radius: 6px;
+    padding: 3px;
+  }
+}
+@media (max-width: 640px) {
+  .topo-limite {
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .topo img {
+    height: 42px;
+  }
+  .topo-faixa {
+    order: 3;
+    flex-basis: 100%;
+  }
+  .topo-faixa b {
+    font-size: 14px;
+  }
 }
 
 /* Conteúdo apenas para leitores de tela. */

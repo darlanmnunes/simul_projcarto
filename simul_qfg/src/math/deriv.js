@@ -1,7 +1,7 @@
 /**
  * Derivadas parciais numéricas das equações de projeção.
  *
- * Todas as quantidades fundamentais de Gauss do plano (E', F', G') dependem
+ * Todas as quantidades fundamentais de Gauss do plano (E, F, G) dependem
  * apenas das derivadas ∂x/∂φ, ∂y/∂φ, ∂x/∂λ e ∂y/∂λ. Calculando-as por
  * diferenças finitas, o motor do simulador fica agnóstico à projeção: basta
  * fornecer as equações diretas x = x(φ,λ) e y = y(φ,λ).

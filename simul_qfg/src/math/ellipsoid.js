@@ -6,7 +6,12 @@
  * curvatura M(φ) (seção meridiana) e N(φ) (grande normal) são exatamente o que
  * aparece nas quantidades fundamentais de Gauss da superfície:
  *
- *     E = M²        F = 0        G = N² cos²φ
+ *     e = M²        f = 0        g = N² cos²φ
+ *
+ * Notação da disciplina: a excentricidade é ε (ε² e ε′²), porque a letra e fica
+ * reservada à QFG; a latitude isométrica é q, a autálica φ_A, a conforme φ_C,
+ * e a função autálica de Snyder (q) passa a Q(φ). Em Snyder (1987) e no PROJ:
+ * e, ψ, β, χ e q, respectivamente.
  *
  * Referência: Snyder (1987), "Map Projections — A Working Manual", eqs. 4-18/4-20;
  * Torge (2001), "Geodesy", cap. 4.
@@ -50,16 +55,16 @@ export function criarSuperficie(id) {
   const base = SUPERFICIES[id];
   if (!base) throw new Error(`Superfície desconhecida: ${id}`);
   const f = base.f;
-  const e2 = 2 * f - f * f; // primeira excentricidade ao quadrado
+  const eps2 = 2 * f - f * f; // primeira excentricidade ao quadrado, ε²
   const a = base.a;
   const b = a * (1 - f); // semieixo menor
   return {
     ...base,
     b,
-    e2,
-    e: Math.sqrt(e2),
-    // segunda excentricidade ao quadrado, usada na Transversa de Mercator
-    ep2: e2 / (1 - e2),
+    eps2,
+    eps: Math.sqrt(eps2),
+    // segunda excentricidade ao quadrado, ε′² = ε²/(1 − ε²)
+    epsLinha2: eps2 / (1 - eps2),
     ehSfera: f === 0,
   };
 }
@@ -67,14 +72,14 @@ export function criarSuperficie(id) {
 /** Raio de curvatura da seção meridiana, M(φ). */
 export function raioMeridiano(sup, phi) {
   const s = Math.sin(phi);
-  const w2 = 1 - sup.e2 * s * s;
-  return (sup.a * (1 - sup.e2)) / Math.pow(w2, 1.5);
+  const w2 = 1 - sup.eps2 * s * s; // W² = 1 − ε² sen²φ
+  return (sup.a * (1 - sup.eps2)) / Math.pow(w2, 1.5);
 }
 
 /** Grande normal N(φ): raio de curvatura da seção primeiro vertical. */
 export function grandeNormal(sup, phi) {
   const s = Math.sin(phi);
-  return sup.a / Math.sqrt(1 - sup.e2 * s * s);
+  return sup.a / Math.sqrt(1 - sup.eps2 * s * s);
 }
 
 /** Raio do paralelo, r(φ) = N cos φ. */
@@ -92,12 +97,12 @@ export function curvaturaGaussiana(sup, phi) {
 }
 
 /**
- * Comprimento do arco de meridiano do equador até φ (série em e²),
+ * Comprimento do arco de meridiano do equador até φ, S(φ) (série em ε²),
  * necessário nas projeções Transversa de Mercator e Cônica Equidistante.
  * Snyder (1987), eq. 3-21.
  */
 export function arcoMeridiano(sup, phi) {
-  const { a, e2 } = sup;
+  const { a, eps2: e2 } = sup; // e2 = ε², nome curto só dentro da série
   if (e2 === 0) return a * phi;
   const e4 = e2 * e2;
   const e6 = e4 * e2;
@@ -110,22 +115,25 @@ export function arcoMeridiano(sup, phi) {
   );
 }
 
-/** Latitude autálica β(φ) e raio da esfera autálica — usados nas equivalentes. */
-export function qAutalico(sup, phi) {
-  const { e2, e } = sup;
+/**
+ * Função autálica Q(φ) (o q de Snyder, eq. 3-12). Dela saem a latitude
+ * autálica φ_A e o raio da esfera autálica R_A, usados nas equivalentes.
+ */
+export function funcaoAutalica(sup, phi) {
+  const { eps2, eps } = sup;
   const s = Math.sin(phi);
-  if (e2 === 0) return 2 * s;
+  if (eps2 === 0) return 2 * s;
   return (
-    (1 - e2) *
-    (s / (1 - e2 * s * s) - (1 / (2 * e)) * Math.log((1 - e * s) / (1 + e * s)))
+    (1 - eps2) *
+    (s / (1 - eps2 * s * s) - (1 / (2 * eps)) * Math.log((1 - eps * s) / (1 + eps * s)))
   );
 }
 
-/** Latitude isométrica ψ(φ), base analítica das projeções conformes. */
+/** Latitude isométrica q(φ) (o ψ de Snyder), base analítica das projeções conformes. */
 export function latitudeIsometrica(sup, phi) {
-  const { e } = sup;
+  const { eps } = sup;
   const s = Math.sin(phi);
   const t = Math.tan(Math.PI / 4 + phi / 2);
-  if (e === 0) return Math.log(t);
-  return Math.log(t * Math.pow((1 - e * s) / (1 + e * s), e / 2));
+  if (eps === 0) return Math.log(t);
+  return Math.log(t * Math.pow((1 - eps * s) / (1 + eps * s), eps / 2));
 }

@@ -3,24 +3,37 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Simulador das Três Quantidades Fundamentais de Gauss</title>
-<meta name="description" content="Simulador didático interativo das três quantidades fundamentais de Gauss (E, F, G) e seu papel nas projeções cartográficas — para Engenharia de Agrimensura e Cartográfica.">
+<title>As três quantidades fundamentais de Gauss | Projeções Cartográficas em interação</title>
+<meta name="description" content="Simulador das três quantidades fundamentais de Gauss (e, f, g na superfície de referência; E, F, G no plano) e de seu papel nas projeções cartográficas. EAM 431 - Projeções Cartográficas (UFV).">
+<link rel="icon" href="../assets/identidade/eam_selo.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Arimo:ital,wght@0,400;0,700;1,700&display=swap">
 <link rel="stylesheet" href="../assets/css/site.css">
 <link rel="stylesheet" href="assets/css/app.css">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><text y='26' font-size='26'>🌐</text></svg>">
 </head>
 <body>
 <a class="pular-para-conteudo" href="#conteudo">Pular para o conteúdo</a>
 
+<div class="topo">
+  <div class="topo-limite">
+    <img src="../assets/identidade/ufv.png" alt="Universidade Federal de Viçosa" width="110" height="56">
+    <div class="topo-faixa"><b>EAM 431 - Projeções Cartográficas</b><span>Prof. Dr. Darlan Miranda Nunes</span></div>
+    <div class="topo-logos">
+      <img src="../assets/identidade/eam_selo.png" alt="Selo da Engenharia de Agrimensura e Cartográfica" width="57" height="56">
+      <img src="../assets/identidade/eam_nome.png" alt="EAM, Engenharia de Agrimensura e Cartográfica" width="85" height="56">
+    </div>
+  </div>
+</div>
+
 <header class="cabecalho">
   <div class="cabecalho-limite">
     <div class="cabecalho-identidade">
-      <p class="cabecalho-migalha"><a href="../">Simuladores de Projeções Cartográficas</a> / simul_qfg</p>
+      <p class="cabecalho-migalha"><a href="../">Projeções Cartográficas em interação</a> / simul_qfg</p>
       <h1>As três quantidades fundamentais de Gauss</h1>
       <p class="cabecalho-sub">
-        E, F e G governam toda a métrica de uma superfície. Comparadas entre o elipsoide e o
-        plano da carta, elas produzem os fatores de escala, a indicatriz de Tissot e a
-        classificação das projeções em conformes, equivalentes e equidistantes.
+        As quantidades fundamentais de Gauss governam toda a métrica de uma superfície.
+        Comparadas entre o elipsoide (e, f, g) e o plano da carta (E, F, G), elas produzem os
+        fatores de escala, a indicatriz de Tissot e a classificação das projeções em conformes,
+        equivalentes e equidistantes.
       </p>
     </div>
     <button type="button" id="tema" class="botao botao-icone" aria-pressed="false">
@@ -105,7 +118,7 @@
       </div>
       <div id="mapa-legenda" class="mapa-legenda" hidden></div>
       <p class="mapa-instrucao">
-        Clique no mapa para escolher o ponto de análise — a projeção é invertida numericamente,
+        Clique no mapa para escolher o ponto de análise. A projeção é invertida numericamente,
         por Newton, com o mesmo jacobiano que alimenta as QFG. Com o mapa em foco, as setas do
         teclado deslocam o ponto (segure Shift para passos de 5°).
       </p>
@@ -116,8 +129,8 @@
       <p class="lupa-explicacao">
         Os dois painéis estão na mesma escala de desenho: a diferença de tamanho e de forma
         entre eles <em>é</em> a deformação da projeção naquele ponto. O tracejado é o retângulo
-        paramétrico — lados √E·dφ e √G·dλ — e sua imagem; o círculo e a elipse são a
-        indicatriz de Tissot antes e depois da projeção.
+        paramétrico, de lados √e·dφ e √g·dλ, e sua imagem, de lados √E·dφ e √G·dλ; o círculo e
+        a elipse são a indicatriz de Tissot antes e depois da projeção.
       </p>
     </section>
 
@@ -140,6 +153,22 @@
   </aside>
 </main>
 
+<section class="notacao cabecalho-limite" aria-labelledby="notacao-titulo">
+  <details>
+    <summary><h2 id="notacao-titulo">Notação: correspondência com Snyder (1987) e o PROJ</h2></summary>
+    <p>
+      O simulador usa a notação da disciplina EAM 431. Se você consulta Snyder (1987) ou as
+      saídas do PROJ/pyproj (<code>pyproj.Proj.get_factors</code>), ou usou uma versão anterior
+      deste simulador, a tabela abaixo dá o símbolo equivalente de cada grandeza. Minúsculas
+      indicam a superfície de referência (SR) e maiúsculas a superfície de projeção (SP); o
+      apóstrofo marca ângulos medidos na SP, como θ′.
+    </p>
+    <div class="notacao-rolagem">
+      <table id="notacao-tabela"></table>
+    </div>
+  </details>
+</section>
+
 <footer class="rodape-monorepo">
   <div class="cabecalho-limite">
     <h2>Referências</h2>
@@ -152,9 +181,10 @@
       <li>TORGE, W.; MÜLLER, J. <em>Geodesy</em>. 4. ed. De Gruyter, 2012.</li>
     </ul>
     <p>
-      Código e conteúdo sob licença MIT · contornos costeiros do
-      <a href="https://www.naturalearthdata.com/">Natural Earth</a> (domínio público) ·
-      <a href="README.md">documentação do módulo</a>
+      Código sob a licença MIT; textos do roteiro e dos exercícios sob CC BY-NC 4.0 |
+      contornos costeiros do <a href="https://www.naturalearthdata.com/">Natural Earth</a>
+      (domínio público) | <a href="https://github.com/darlanmnunes/simul_projcarto/tree/main/simul_qfg">documentação do simulador</a>
+      | <a href="../#como-citar">como citar</a>
     </p>
   </div>
 </footer>

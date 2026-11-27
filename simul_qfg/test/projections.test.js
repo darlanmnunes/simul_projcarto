@@ -99,15 +99,15 @@ test('paralelos padrão da Cônica Conforme de Lambert têm escala unitária', (
   });
   for (const g of [-5, -35]) {
     const r = analisarPonto(proj, g * DEG, -54 * DEG);
-    assert.ok(Math.abs(r.h - 1) < 1e-9, `h = 1 no paralelo padrão ${g}°`);
-    assert.ok(Math.abs(r.k - 1) < 1e-9, `k = 1 no paralelo padrão ${g}°`);
+    assert.ok(Math.abs(r.mPhi - 1) < 1e-9, `m_φ = 1 no paralelo padrão ${g}°`);
+    assert.ok(Math.abs(r.mLambda - 1) < 1e-9, `m_λ = 1 no paralelo padrão ${g}°`);
   }
   // entre os paralelos padrão a escala é menor que 1 (secância)
   const dentro = analisarPonto(proj, -20 * DEG, -54 * DEG);
-  assert.ok(dentro.k < 1, 'escala < 1 entre os paralelos padrão');
+  assert.ok(dentro.mLambda < 1, 'escala < 1 entre os paralelos padrão');
   // fora deles, maior que 1
   const fora = analisarPonto(proj, 5 * DEG, -54 * DEG);
-  assert.ok(fora.k > 1, 'escala > 1 fora dos paralelos padrão');
+  assert.ok(fora.mLambda > 1, 'escala > 1 fora dos paralelos padrão');
 });
 
 test('paralelos padrão da Albers e da Cilíndrica Equivalente têm escala unitária', () => {
@@ -116,11 +116,11 @@ test('paralelos padrão da Albers e da Cilíndrica Equivalente têm escala unit�
   });
   for (const g of [-5, -35]) {
     const r = analisarPonto(albers, g * DEG, -54 * DEG);
-    assert.ok(Math.abs(r.h - 1) < 1e-8 && Math.abs(r.k - 1) < 1e-8, `Albers em ${g}°`);
+    assert.ok(Math.abs(r.mPhi - 1) < 1e-8 && Math.abs(r.mLambda - 1) < 1e-8, `Albers em ${g}°`);
   }
   const cil = criarProjecao('cilindrica_equivalente', GRS80, { lon0: 0, lat1: 30 });
   const r = analisarPonto(cil, 30 * DEG, 10 * DEG);
-  assert.ok(Math.abs(r.h - 1) < 1e-8 && Math.abs(r.k - 1) < 1e-8, 'paralelo padrão 30°');
+  assert.ok(Math.abs(r.mPhi - 1) < 1e-8 && Math.abs(r.mLambda - 1) < 1e-8, 'paralelo padrão 30°');
 });
 
 test('avaliarPropriedades descreve corretamente um ponto isolado', () => {
@@ -149,8 +149,8 @@ test('a escala da Transversa de Mercator cresce como k₀(1 + d²/2R²)', () => 
       const d = r.plano ? proj.forward(g * DEG, dl * DEG).x : 0;
       const aprox = 1 + (d * d) / (2 * R * R);
       assert.ok(
-        Math.abs(r.k - aprox) < 2e-5,
-        `k ≈ 1 + d²/2R² em ${g}°/${dl}°: ${r.k} vs ${aprox}`,
+        Math.abs(r.mLambda - aprox) < 2e-5,
+        `m_λ ≈ 1 + d²/2R² em ${g}°/${dl}°: ${r.mLambda} vs ${aprox}`,
       );
     }
   }

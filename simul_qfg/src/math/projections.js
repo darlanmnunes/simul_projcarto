@@ -2,7 +2,7 @@
  * Registro de projeções cartográficas.
  *
  * Cada projeção fornece apenas as EQUAÇÕES DIRETAS x = x(φ,λ), y = y(φ,λ).
- * Tudo o mais — E', F', G', h, k, θ', Tissot, ω, p — é obtido pelo motor de
+ * Tudo o mais (E, F, G, m_φ, m_λ, θ′, Tissot, ϖ, σ) é obtido pelo motor de
  * `gauss.js` a partir das derivadas numéricas. É esse o ponto pedagógico:
  * as três quantidades fundamentais de Gauss extraem toda a informação
  * métrica da projeção sem que se precise saber nada além de suas equações.
@@ -12,8 +12,13 @@
  * (EPSG Guidance Note 7-2, método 9807).
  *
  * Latitudes auxiliares: as projeções conformes são construídas sobre a
- * latitude conforme χ(φ) e as equivalentes sobre a latitude autálica β(φ),
- * o que preserva exatamente a propriedade também no elipsoide.
+ * latitude conforme φ_C e as equivalentes sobre a latitude autálica φ_A, o que
+ * preserva exatamente a propriedade também no elipsoide.
+ *
+ * Notação da disciplina (entre parênteses, a de Snyder): ε (e), q (ψ),
+ * φ_C (χ), φ_A (β), Q(φ) (q), R_A (R_q), γ = nΔλ nas cônicas (θ), δ nas
+ * azimutais (c) e τ na Mollweide (θ). As funções m(φ) e t(φ) de Snyder
+ * mantêm o nome do autor (mSnyder, tSnyder).
  */
 
 import {
@@ -21,7 +26,7 @@ import {
   arcoMeridiano,
   grandeNormal,
   latitudeIsometrica,
-  qAutalico,
+  funcaoAutalica,
   raioMeridiano,
 } from './ellipsoid.js';
 
@@ -29,31 +34,32 @@ const HALF_PI = Math.PI / 2;
 
 /* ---------------------------------------------------------------- auxiliares */
 
-/** Latitude conforme χ(φ): torna qualquer projeção conforme esférica exata. */
+/** Latitude conforme φ_C: torna qualquer projeção conforme esférica exata. */
 function latitudeConforme(sup, phi) {
-  if (sup.e2 === 0) return phi;
+  if (sup.eps2 === 0) return phi;
   return 2 * Math.atan(Math.exp(latitudeIsometrica(sup, phi))) - HALF_PI;
 }
 
-/** Constantes da esfera autálica (mesma área do elipsoide). */
+/** Constantes da esfera autálica (mesma área do elipsoide): Q_p e R_A. */
 function constantesAutalicas(sup) {
-  const qp = qAutalico(sup, HALF_PI);
-  return { qp, Rq: sup.a * Math.sqrt(qp / 2) };
+  const Qp = funcaoAutalica(sup, HALF_PI);
+  return { Qp, RA: sup.a * Math.sqrt(Qp / 2) };
 }
 
-function latitudeAutalica(sup, phi, qp) {
-  if (sup.e2 === 0) return phi;
-  const razao = qAutalico(sup, phi) / qp;
+/** Latitude autálica φ_A = arcsen(Q(φ)/Q_p). */
+function latitudeAutalica(sup, phi, Qp) {
+  if (sup.eps2 === 0) return phi;
+  const razao = funcaoAutalica(sup, phi) / Qp;
   return Math.asin(Math.max(-1, Math.min(1, razao)));
 }
 
-/** m(φ) = cos φ / √(1 − e² sen²φ) — Snyder eq. 14-15. */
+/** m(φ) = cos φ / √(1 − ε² sen²φ), Snyder eq. 14-15 (não é fator de escala). */
 function mSnyder(sup, phi) {
   const s = Math.sin(phi);
-  return Math.cos(phi) / Math.sqrt(1 - sup.e2 * s * s);
+  return Math.cos(phi) / Math.sqrt(1 - sup.eps2 * s * s);
 }
 
-/** t(φ) = exp(−ψ), com ψ a latitude isométrica — Snyder eq. 15-9. */
+/** t(φ) = exp(−q), com q a latitude isométrica, Snyder eq. 15-9. */
 function tSnyder(sup, phi) {
   return Math.exp(-latitudeIsometrica(sup, phi));
 }
@@ -61,7 +67,7 @@ function tSnyder(sup, phi) {
 /**
  * Δλ SEM normalização, usado dentro das equações diretas.
  *
- * As derivadas parciais são obtidas numericamente, avaliando x e y em λ ± h;
+ * As derivadas parciais são obtidas numericamente, avaliando x e y em λ ± Δ;
  * se a equação direta normalizasse Δλ, ela seria descontínua no antimeridiano
  * e o jacobiano ali seria lixo. Por isso o wrap acontece uma única vez, na
  * entrada (ver `normalizarLongitude`), e nunca dentro de `forward`.
@@ -108,8 +114,8 @@ export const PROJECOES = [
     propriedade: 'equidistante',
     exataNoElipsoide: true,
     nota:
-      'A mais simples de todas: y é o próprio comprimento do arco de meridiano, logo h = 1 em toda parte. ' +
-      'Como k = 1/cos φ cresce sem limite, ela não é conforme nem equivalente — é o contraexemplo perfeito.',
+      'A mais simples de todas: y é o próprio comprimento do arco de meridiano, logo m_φ = 1 em toda parte. ' +
+      'Como m_λ = 1/cos φ cresce sem limite, ela não é conforme nem equivalente: é o contraexemplo perfeito.',
     params: [P.lon0, P.lat1],
     preparar(sup, p) {
       const lam0 = p.lon0 * DEG;
@@ -131,8 +137,8 @@ export const PROJECOES = [
     propriedade: 'conforme',
     exataNoElipsoide: true,
     nota:
-      'Construída para que E′/E = G′/G e F′ = 0 em todo ponto: h = k, as indicatrizes de Tissot são ' +
-      'círculos e ω = 0. O preço é a área, que explode com sec²φ nas altas latitudes.',
+      'Construída para que E/e = G/g e F = 0 em todo ponto: m_φ = m_λ, as indicatrizes de Tissot são ' +
+      'círculos e ϖ = 0. O preço é a área, que explode com sec²φ nas altas latitudes.',
     params: [P.lon0, P.lat1],
     preparar(sup, p) {
       const lam0 = p.lon0 * DEG;
@@ -154,7 +160,7 @@ export const PROJECOES = [
     propriedade: 'equivalente',
     exataNoElipsoide: true,
     nota:
-      'Aqui vale √(E′G′ − F′²) = √(EG − F²): a área do elemento diferencial é preservada (p = 1). ' +
+      'Aqui vale √(EG − F²) = √(eg − f²): a área do elemento diferencial é preservada (σ = 1). ' +
       'O achatamento das indicatrizes junto aos polos mostra o custo em deformação angular.',
     params: [P.lon0, P.lat1],
     preparar(sup, p) {
@@ -165,7 +171,7 @@ export const PROJECOES = [
         forward(phi, lam) {
           return {
             x: sup.a * k1 * dLambda(lam, lam0),
-            y: (sup.a * qAutalico(sup, phi)) / (2 * k1),
+            y: (sup.a * funcaoAutalica(sup, phi)) / (2 * k1),
           };
         },
         dominio: () => true,
@@ -181,8 +187,8 @@ export const PROJECOES = [
     exataNoElipsoide: true,
     limitarZona: 24,
     nota:
-      'Base do sistema UTM. Conforme (h = k, ω = 0), com k mínimo igual a k₀ sobre o meridiano central ' +
-      'e crescendo com o afastamento — daí a divisão do mundo em fusos de 6°.',
+      'Base do sistema UTM. Conforme (m_φ = m_λ, ϖ = 0), com fator de escala mínimo igual a k₀ sobre o ' +
+      'meridiano central e crescendo com o afastamento: daí a divisão do mundo em fusos de 6°.',
     params: [P.lon0, P.lat0, P.k0utm],
     preparar(sup, p) {
       const lam0 = p.lon0 * DEG;
@@ -198,12 +204,13 @@ export const PROJECOES = [
       const h2 = (13 / 48) * n2 - (3 / 5) * n3 + (557 / 1440) * n4;
       const h3 = (61 / 240) * n3 - (103 / 140) * n4;
       const h4 = (49561 / 161280) * n4;
-      const e = sup.e;
+      const eps = sup.eps;
 
+      // latitude conforme φ_C a partir da latitude isométrica q
       const xi = (phi) => {
         const s = Math.sin(phi);
-        const Q = Math.asinh(Math.tan(phi)) - e * Math.atanh(e * s);
-        return Math.atan(Math.sinh(Q));
+        const q = Math.asinh(Math.tan(phi)) - eps * Math.atanh(eps * s);
+        return Math.atan(Math.sinh(q));
       };
       const M0 = phi0 === 0 ? 0 : B * xiSerie(xi(phi0), 0).xi;
 
@@ -226,9 +233,9 @@ export const PROJECOES = [
       return {
         forward(phi, lam) {
           const dLam = dLambda(lam, lam0);
-          const beta = xi(phi);
-          const eta0 = Math.atanh(Math.cos(beta) * Math.sin(dLam));
-          const arg = Math.sin(beta) * Math.cosh(eta0);
+          const phiC = xi(phi);
+          const eta0 = Math.atanh(Math.cos(phiC) * Math.sin(dLam));
+          const arg = Math.sin(phiC) * Math.cosh(eta0);
           const xi0 = Math.asin(Math.max(-1, Math.min(1, arg)));
           const { xi: xiF, eta: etaF } = xiSerie(xi0, eta0);
           return { x: k0 * B * etaF, y: k0 * (B * xiF - M0) };
@@ -246,8 +253,8 @@ export const PROJECOES = [
     propriedade: 'conforme',
     exataNoElipsoide: true,
     nota:
-      'Dois paralelos padrão onde h = k = 1. Entre eles a escala é menor que 1, fora deles maior — ' +
-      'o comportamento clássico da secância, visível no gráfico de perfil de h.',
+      'Dois paralelos-padrão onde m_φ = m_λ = 1. Entre eles a escala é menor que 1, fora deles maior: ' +
+      'o comportamento clássico da secância, visível no gráfico de perfil de m_φ.',
     params: [P.lon0, P.lat0, P.lat1c, P.lat2c],
     preparar(sup, p) {
       const lam0 = p.lon0 * DEG;
@@ -263,13 +270,14 @@ export const PROJECOES = [
         Math.abs(phi1 - phi2) < 1e-9
           ? Math.sin(phi1)
           : (Math.log(m1) - Math.log(m2)) / (Math.log(t1) - Math.log(t2));
-      const F = m1 / (n * Math.pow(t1, n));
-      const rho0 = sup.a * F * Math.pow(tSnyder(sup, phi0), n);
+      // constante de integração C (o F de Snyder, eq. 15-10)
+      const C = m1 / (n * Math.pow(t1, n));
+      const rho0 = sup.a * C * Math.pow(tSnyder(sup, phi0), n);
       return {
         forward(phi, lam) {
-          const rho = sup.a * F * Math.pow(tSnyder(sup, phi), n);
-          const theta = n * dLambda(lam, lam0);
-          return { x: rho * Math.sin(theta), y: rho0 - rho * Math.cos(theta) };
+          const rho = sup.a * C * Math.pow(tSnyder(sup, phi), n);
+          const gamma = n * dLambda(lam, lam0); // γ = nΔλ (θ em Snyder)
+          return { x: rho * Math.sin(gamma), y: rho0 - rho * Math.cos(gamma) };
         },
         // apenas o polo oposto ao vértice do cone escapa ao domínio
         dominio: (phi) => (n > 0 ? phi > -89.5 * DEG : phi < 89.5 * DEG),
@@ -284,7 +292,7 @@ export const PROJECOES = [
     propriedade: 'equivalente',
     exataNoElipsoide: true,
     nota:
-      'A equivalente cônica usada nos mapas temáticos do IBGE. p = 1 em todo o mapa; compare as ' +
+      'A equivalente cônica usada nos mapas temáticos do IBGE. σ = 1 em todo o mapa; compare as ' +
       'indicatrizes: mudam de forma, nunca de área.',
     params: [P.lon0, P.lat0, P.lat1c, P.lat2c],
     preparar(sup, p) {
@@ -295,22 +303,22 @@ export const PROJECOES = [
       if (Math.abs(phi1 - phi2) < 1e-9 && Math.abs(phi1) < 1e-9) phi1 = phi2 = 1e-6;
       const m1 = mSnyder(sup, phi1);
       const m2 = mSnyder(sup, phi2);
-      const q1 = qAutalico(sup, phi1);
-      const q2 = qAutalico(sup, phi2);
+      const Q1 = funcaoAutalica(sup, phi1);
+      const Q2 = funcaoAutalica(sup, phi2);
       const n =
         Math.abs(phi1 - phi2) < 1e-9
           ? Math.sin(phi1)
-          : (m1 * m1 - m2 * m2) / (q2 - q1);
-      const C = m1 * m1 + n * q1;
-      const rhoDe = (phi) => (sup.a * Math.sqrt(Math.max(0, C - n * qAutalico(sup, phi)))) / n;
+          : (m1 * m1 - m2 * m2) / (Q2 - Q1);
+      const C = m1 * m1 + n * Q1;
+      const rhoDe = (phi) => (sup.a * Math.sqrt(Math.max(0, C - n * funcaoAutalica(sup, phi)))) / n;
       const rho0 = rhoDe(phi0);
       return {
         forward(phi, lam) {
           const rho = rhoDe(phi);
-          const theta = n * dLambda(lam, lam0);
-          return { x: rho * Math.sin(theta), y: rho0 - rho * Math.cos(theta) };
+          const gamma = n * dLambda(lam, lam0); // γ = nΔλ
+          return { x: rho * Math.sin(gamma), y: rho0 - rho * Math.cos(gamma) };
         },
-        dominio: (phi) => C - n * qAutalico(sup, phi) > 1e-9,
+        dominio: (phi) => C - n * funcaoAutalica(sup, phi) > 1e-9,
       };
     },
   },
@@ -322,7 +330,7 @@ export const PROJECOES = [
     propriedade: 'equidistante',
     exataNoElipsoide: true,
     nota:
-      'Os meridianos são retas em verdadeira grandeza: h = 1 sempre. Nem conforme, nem equivalente — ' +
+      'Os meridianos são retas em verdadeira grandeza: m_φ = 1 sempre. Nem conforme, nem equivalente: ' +
       'as três propriedades são mutuamente exclusivas, e isso decorre diretamente das QFG.',
     params: [P.lon0, P.lat0, P.lat1c, P.lat2c],
     preparar(sup, p) {
@@ -337,15 +345,16 @@ export const PROJECOES = [
       const M2 = arcoMeridiano(sup, phi2);
       const n =
         Math.abs(phi1 - phi2) < 1e-9 ? Math.sin(phi1) : (sup.a * (m1 - m2)) / (M2 - M1);
-      const G = m1 / n + M1 / sup.a;
-      const rho0 = sup.a * G - arcoMeridiano(sup, phi0);
+      // constante de integração C (o G de Snyder, eq. 16-3)
+      const C = m1 / n + M1 / sup.a;
+      const rho0 = sup.a * C - arcoMeridiano(sup, phi0);
       return {
         forward(phi, lam) {
-          const rho = sup.a * G - arcoMeridiano(sup, phi);
-          const theta = n * dLambda(lam, lam0);
-          return { x: rho * Math.sin(theta), y: rho0 - rho * Math.cos(theta) };
+          const rho = sup.a * C - arcoMeridiano(sup, phi);
+          const gamma = n * dLambda(lam, lam0); // γ = nΔλ
+          return { x: rho * Math.sin(gamma), y: rho0 - rho * Math.cos(gamma) };
         },
-        dominio: (phi) => sup.a * G - arcoMeridiano(sup, phi) > 1e-6,
+        dominio: (phi) => sup.a * C - arcoMeridiano(sup, phi) > 1e-6,
       };
     },
   },
@@ -357,7 +366,7 @@ export const PROJECOES = [
     propriedade: 'conforme',
     exataNoElipsoide: true,
     nota:
-      'Única azimutal conforme. Construída sobre a latitude conforme χ(φ), mantém h = k e ω = 0 também ' +
+      'Única azimutal conforme. Construída sobre a latitude conforme φ_C, mantém m_φ = m_λ e ϖ = 0 também ' +
       'no elipsoide. Escolha φ₀ = 90° para a estereográfica polar.',
     params: [P.lon0, P.latCentro, P.k0],
     preparar(sup, p) {
@@ -365,23 +374,23 @@ export const PROJECOES = [
       const phi0 = p.lat0 * DEG;
       const k0 = p.k0;
       const R = sup.a;
-      const chi0 = latitudeConforme(sup, phi0);
+      const phiC0 = latitudeConforme(sup, phi0);
       return {
         forward(phi, lam) {
-          const chi = latitudeConforme(sup, phi);
+          const phiC = latitudeConforme(sup, phi);
           const dLam = dLambda(lam, lam0);
-          const cosc = cosDistanciaAngular(chi0, chi, dLam);
-          const kk = (2 * k0 * R) / (1 + cosc);
+          const cosDelta = cosDistanciaAngular(phiC0, phiC, dLam);
+          const kk = (2 * k0 * R) / (1 + cosDelta);
           return {
-            x: kk * Math.cos(chi) * Math.sin(dLam),
+            x: kk * Math.cos(phiC) * Math.sin(dLam),
             y:
               kk *
-              (Math.cos(chi0) * Math.sin(chi) - Math.sin(chi0) * Math.cos(chi) * Math.cos(dLam)),
+              (Math.cos(phiC0) * Math.sin(phiC) - Math.sin(phiC0) * Math.cos(phiC) * Math.cos(dLam)),
           };
         },
         dominio(phi, lam) {
-          const chi = latitudeConforme(sup, phi);
-          return cosDistanciaAngular(chi0, chi, deltaLongitude(lam, lam0)) > Math.cos(179 * DEG);
+          const phiC = latitudeConforme(sup, phi);
+          return cosDistanciaAngular(phiC0, phiC, deltaLongitude(lam, lam0)) > Math.cos(179 * DEG);
         },
       };
     },
@@ -394,31 +403,31 @@ export const PROJECOES = [
     propriedade: 'equivalente',
     exataNoElipsoide: true,
     nota:
-      'Construída sobre a latitude autálica β(φ) e o raio autálico R_q, preserva a área exatamente ' +
-      '(p = 1), inclusive no elipsoide. Mostra o hemisfério inteiro em um disco.',
+      'Construída sobre a latitude autálica φ_A e o raio autálico R_A, preserva a área exatamente ' +
+      '(σ = 1), inclusive no elipsoide. Mostra o hemisfério inteiro em um disco.',
     params: [P.lon0, P.latCentro],
     preparar(sup, p) {
       const lam0 = p.lon0 * DEG;
       const phi0 = p.lat0 * DEG;
-      const { qp, Rq } = constantesAutalicas(sup);
-      const beta0 = latitudeAutalica(sup, phi0, qp);
+      const { Qp, RA } = constantesAutalicas(sup);
+      const phiA0 = latitudeAutalica(sup, phi0, Qp);
       return {
         forward(phi, lam) {
-          const beta = latitudeAutalica(sup, phi, qp);
+          const phiA = latitudeAutalica(sup, phi, Qp);
           const dLam = dLambda(lam, lam0);
-          const cosc = cosDistanciaAngular(beta0, beta, dLam);
-          const kk = Rq * Math.sqrt(2 / Math.max(1e-12, 1 + cosc));
+          const cosDelta = cosDistanciaAngular(phiA0, phiA, dLam);
+          const kk = RA * Math.sqrt(2 / Math.max(1e-12, 1 + cosDelta));
           return {
-            x: kk * Math.cos(beta) * Math.sin(dLam),
+            x: kk * Math.cos(phiA) * Math.sin(dLam),
             y:
               kk *
-              (Math.cos(beta0) * Math.sin(beta) -
-                Math.sin(beta0) * Math.cos(beta) * Math.cos(dLam)),
+              (Math.cos(phiA0) * Math.sin(phiA) -
+                Math.sin(phiA0) * Math.cos(phiA) * Math.cos(dLam)),
           };
         },
         dominio(phi, lam) {
-          const beta = latitudeAutalica(sup, phi, qp);
-          return cosDistanciaAngular(beta0, beta, deltaLongitude(lam, lam0)) > Math.cos(179 * DEG);
+          const phiA = latitudeAutalica(sup, phi, Qp);
+          return cosDistanciaAngular(phiA0, phiA, deltaLongitude(lam, lam0)) > Math.cos(179 * DEG);
         },
       };
     },
@@ -431,8 +440,8 @@ export const PROJECOES = [
     propriedade: 'equidistante',
     exataNoElipsoide: false,
     nota:
-      'Todas as distâncias medidas A PARTIR DO CENTRO estão em verdadeira grandeza (h = 1 na direção ' +
-      'radial). Equidistância é sempre uma propriedade direcional, nunca global.',
+      'Todas as distâncias medidas A PARTIR DO CENTRO estão em verdadeira grandeza (fator de escala 1 na ' +
+      'direção radial). Equidistância é sempre uma propriedade direcional, nunca global.',
     params: [P.lon0, P.latCentro],
     preparar(sup, p) {
       const lam0 = p.lon0 * DEG;
@@ -442,9 +451,9 @@ export const PROJECOES = [
       return {
         forward(phi, lam) {
           const dLam = dLambda(lam, lam0);
-          const cosc = Math.max(-1, Math.min(1, cosDistanciaAngular(phi0, phi, dLam)));
-          const c = Math.acos(cosc);
-          const kk = Math.abs(c) < 1e-12 ? R : (R * c) / Math.sin(c);
+          const cosDelta = Math.max(-1, Math.min(1, cosDistanciaAngular(phi0, phi, dLam)));
+          const delta = Math.acos(cosDelta); // distância angular ao centro (c em Snyder)
+          const kk = Math.abs(delta) < 1e-12 ? R : (R * delta) / Math.sin(delta);
           return {
             x: kk * Math.cos(phi) * Math.sin(dLam),
             y:
@@ -494,8 +503,8 @@ export const PROJECOES = [
     propriedade: 'equivalente',
     exataNoElipsoide: true,
     nota:
-      'Pseudocilíndrica equivalente: F′ ≠ 0 fora do meridiano central, ou seja, meridianos e paralelos ' +
-      'deixam de se cortar em ângulo reto — o caso ideal para entender o papel de F.',
+      'Pseudocilíndrica equivalente: F ≠ 0 fora do meridiano central, ou seja, meridianos e paralelos ' +
+      'deixam de se cortar em ângulo reto. É o caso ideal para entender o papel de F.',
     params: [P.lon0],
     preparar(sup, p) {
       const lam0 = p.lon0 * DEG;
@@ -518,19 +527,19 @@ export const PROJECOES = [
     propriedade: 'equivalente',
     exataNoElipsoide: true,
     nota:
-      'Equivalente de contorno elíptico, sobre a esfera autálica. Compare a deformação angular ω nos ' +
+      'Equivalente de contorno elíptico, sobre a esfera autálica. Compare a deformação angular ϖ nos ' +
       'cantos com a do centro do mapa.',
     params: [P.lon0],
     preparar(sup, p) {
       const lam0 = p.lon0 * DEG;
-      const { qp, Rq } = constantesAutalicas(sup);
+      const { Qp, RA } = constantesAutalicas(sup);
       return {
         forward(phi, lam) {
-          const beta = latitudeAutalica(sup, phi, qp);
-          const theta = resolverMollweide(beta);
+          const phiA = latitudeAutalica(sup, phi, Qp);
+          const tau = resolverMollweide(phiA);
           return {
-            x: ((2 * Math.SQRT2) / Math.PI) * Rq * dLambda(lam, lam0) * Math.cos(theta),
-            y: Math.SQRT2 * Rq * Math.sin(theta),
+            x: ((2 * Math.SQRT2) / Math.PI) * RA * dLambda(lam, lam0) * Math.cos(tau),
+            y: Math.SQRT2 * RA * Math.sin(tau),
           };
         },
         dominio: () => true,
@@ -539,19 +548,19 @@ export const PROJECOES = [
   },
 ];
 
-/** Resolve 2θ + sen 2θ = π sen β por Newton-Raphson. */
-function resolverMollweide(beta) {
-  if (Math.abs(Math.abs(beta) - HALF_PI) < 1e-9) return Math.sign(beta) * HALF_PI;
-  let theta = beta;
+/** Resolve 2τ + sen 2τ = π sen φ_A por Newton-Raphson (τ é o θ de Snyder). */
+function resolverMollweide(phiA) {
+  if (Math.abs(Math.abs(phiA) - HALF_PI) < 1e-9) return Math.sign(phiA) * HALF_PI;
+  let tau = phiA;
   for (let i = 0; i < 30; i += 1) {
-    const num = 2 * theta + Math.sin(2 * theta) - Math.PI * Math.sin(beta);
-    const den = 2 + 2 * Math.cos(2 * theta);
+    const num = 2 * tau + Math.sin(2 * tau) - Math.PI * Math.sin(phiA);
+    const den = 2 + 2 * Math.cos(2 * tau);
     if (Math.abs(den) < 1e-12) break;
     const passo = num / den;
-    theta -= passo;
+    tau -= passo;
     if (Math.abs(passo) < 1e-12) break;
   }
-  return theta;
+  return tau;
 }
 
 export const PROJECOES_POR_ID = Object.fromEntries(PROJECOES.map((d) => [d.id, d]));
