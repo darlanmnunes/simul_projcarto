@@ -5,7 +5,8 @@ próprio no Zenodo; o DOI de todas as versões aponta sempre para a mais recente
 
 ## [1.0.0] - 2026-11-27
 
-Primeira versão publicada, arquivada no Zenodo.
+Primeira versão publicada, arquivada no Zenodo: DOI da versão 10.5281/zenodo.24588620; DOI de todas as versões
+10.5281/zenodo.24588619.
 
 ### Conteúdo
 

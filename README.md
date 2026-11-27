@@ -22,6 +22,7 @@
   <a href="https://github.com/darlanmnunes/simul_projcarto/releases/latest"><img alt="Versão" src="https://img.shields.io/github/v/release/darlanmnunes/simul_projcarto?label=vers%C3%A3o&color=1F3864"></a>
   <a href="https://darlanmnunes.github.io/simul_projcarto/"><img alt="Simuladores no navegador" src="https://img.shields.io/badge/simuladores-no%20navegador-8C1A1D"></a>
   <img alt="1 simulador, 13 projeções" src="https://img.shields.io/badge/simuladores-1%20%7C%2013%20proje%C3%A7%C3%B5es-C9A227">
+  <a href="https://doi.org/10.5281/zenodo.24588619"><img alt="DOI 10.5281/zenodo.24588619" src="https://img.shields.io/badge/DOI-10.5281%2Fzenodo.24588619-0F6FB6"></a>
   <img alt="Licenças: MIT (código) e CC BY-NC 4.0 (conteúdo)" src="https://img.shields.io/badge/licen%C3%A7as-MIT%20%2B%20CC%20BY--NC%204.0-56607A">
 </p>
 
@@ -115,9 +116,10 @@ A fonte Arimo vem do Google Fonts; sem internet, a página usa Arial e continua 
 
 > Nunes, D. M. (2026). *Projeções Cartográficas em interação: simuladores web de apoio às aulas
 > teóricas e práticas da disciplina EAM 431 - Projeções Cartográficas (UFV)* (versão 1.0.0)
-> [Software]. Zenodo.
+> [Software]. Zenodo. https://doi.org/10.5281/zenodo.24588619
 
-O GitHub também gera a citação a partir do arquivo [`CITATION.cff`](CITATION.cff) (botão "Cite
+O DOI acima (10.5281/zenodo.24588619) reúne todas as versões e leva sempre à mais recente. Para citar
+exatamente a versão 1.0.0, use https://doi.org/10.5281/zenodo.24588620. O GitHub também gera a citação a partir do arquivo [`CITATION.cff`](CITATION.cff) (botão "Cite
 this repository").
 
 ## Autor
